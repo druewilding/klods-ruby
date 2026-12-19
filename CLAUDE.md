@@ -139,15 +139,15 @@ Auto-fix style: `bundle exec standardrb --fix`
 
 ## Releasing
 
-Releases use [Release Please](https://github.com/googleapis/release-please). Commits must follow [Conventional Commits](https://www.conventionalcommits.org/):
+Releases use [Release Please](https://github.com/googleapis/release-please), and only happen when Drue chooses. Commits must follow [Conventional Commits](https://www.conventionalcommits.org/):
 
 - `feat:` → minor bump
 - `fix:` → patch bump
-- `docs:` / `chore:` → no release
+- `docs:` / `chore:` / `ci:` → no release
 
-Release Please opens a PR that bumps `lib/klods/version.rb` and updates `CHANGELOG.md`. Merging that PR triggers the RubyGems publish via CI.
+Merging a commit doesn't open a release PR. Drue runs **Release please** by hand (`release-please.yml`, which calls the shared one in [druewilding/workflows](https://github.com/druewilding/workflows)), and it opens a PR that bumps `lib/klods/version.rb` and updates `CHANGELOG.md`. Merging that PR makes the release (tagged like `klods-ruby/v1.9.0`), and the release starts **Release** (`release.yml`), which builds the gem from the tag and pushes it to RubyGems. To publish a release again, run Release by hand with its tag.
 
-Current version: `1.1.0` (block/`do` syntax support added).
+Don't edit `CHANGELOG.md` or `version.rb` by hand.
 
 ## What NOT to do
 
