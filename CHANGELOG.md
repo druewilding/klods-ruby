@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.9.0...klods-ruby/v1.10.0) (2026-12-19)
+
+
+### Features
+
+* Add the spinner, menu, toolbar, input stack and status bar builders, and six icons ([#35](https://github.com/druewilding/klods-ruby/issues/35)) ([4a28099](https://github.com/druewilding/klods-ruby/commit/4a28099ef29877c15cbccaa588826510ff81b28e))
+
 ## [1.9.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.8.0...klods-ruby/v1.9.0) (2026-11-21)
 
 
