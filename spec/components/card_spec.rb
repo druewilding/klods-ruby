@@ -33,3 +33,24 @@ RSpec.describe "card" do
     expect(card_footer("Actions").to_s).to eq('<div class="klods-card__footer">Actions</div>')
   end
 end
+
+RSpec.describe "card_link" do
+  include Klods::Builders
+
+  it "is a link when it has an href" do
+    expect(card_link({href: "/scarf"}, "Scarf").to_s).to eq('<a href="/scarf" class="klods-card__link">Scarf</a>')
+  end
+
+  it "is a button when it has no href" do
+    expect(card_link("Scarf").to_s).to eq('<button type="button" class="klods-card__link">Scarf</button>')
+  end
+
+  it "keeps extra classes" do
+    expect(card_link({href: "#", class: "extra"}, "Scarf").to_s).to eq('<a href="#" class="klods-card__link extra">Scarf</a>')
+  end
+
+  it "goes in the title of a clickable card" do
+    expect(card({clickable: true}, [card_title(card_link({href: "#"}, "Scarf"))]).to_s)
+      .to eq('<div class="klods-card klods-card--clickable"><h3 class="klods-card__title"><a href="#" class="klods-card__link">Scarf</a></h3></div>')
+  end
+end

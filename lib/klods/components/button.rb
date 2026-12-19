@@ -1,8 +1,23 @@
 module Klods
   module Components
     module Button
+      # variant: "ghost-danger" is a ghost button with red text, for actions
+      # like Reset that shouldn't shout. size: "small" | "large" makes the text
+      # and padding smaller or larger (default: "medium"), as for icons.
       BUTTON_MODIFIERS = {
-        variant: ->(v) { (v && v.to_s != "default") ? "klods-button--#{v}" : nil }
+        variant: lambda do |v|
+          if v.to_s == "ghost-danger"
+            "klods-button--ghost klods-button--danger"
+          elsif v && v.to_s != "default"
+            "klods-button--#{v}"
+          end
+        end,
+        size: lambda do |s|
+          case s.to_s
+          when "small" then "klods-button--sm"
+          when "large" then "klods-button--lg"
+          end
+        end
       }.freeze
 
       def button(a = nil, b = nil, &block)

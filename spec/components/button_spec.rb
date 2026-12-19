@@ -50,3 +50,34 @@ RSpec.describe "button" do
     expect(node.to_s).to include("klods-button-group")
   end
 end
+
+RSpec.describe "button sizes and ghost danger" do
+  include Klods::Builders
+
+  it "adds klods-button--sm for small" do
+    expect(button({size: "small"}, "Resume").to_s).to eq('<button type="button" class="klods-button klods-button--sm">Resume</button>')
+  end
+
+  it "adds klods-button--lg for large, alongside the variant" do
+    expect(button({variant: "primary", size: "large"}, "Next").to_s)
+      .to eq('<button type="button" class="klods-button klods-button--primary klods-button--lg">Next</button>')
+  end
+
+  it "adds no class for medium, the default" do
+    expect(button({size: "medium"}, "Save").to_s).to eq('<button type="button" class="klods-button">Save</button>')
+  end
+
+  it "sizes a link button too" do
+    expect(button({href: "#", size: "small"}, "More").to_s).to eq('<a href="#" class="klods-button klods-button--sm">More</a>')
+  end
+
+  it "adds both the ghost and danger classes for ghost-danger" do
+    expect(button({variant: "ghost-danger"}, "Reset").to_s)
+      .to eq('<button type="button" class="klods-button klods-button--ghost klods-button--danger">Reset</button>')
+  end
+
+  it "works with a size and as a link" do
+    expect(button({href: "#", variant: "ghost-danger", size: "small"}, "Delete").to_s)
+      .to eq('<a href="#" class="klods-button klods-button--ghost klods-button--danger klods-button--sm">Delete</a>')
+  end
+end

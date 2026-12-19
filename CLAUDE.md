@@ -36,8 +36,9 @@ lib/klods/
   railtie.rb         # Includes Builders into ActionView::Base, prepends RailsSafety
   components/
     alert.rb  avatar.rb  badge.rb  box.rb  breadcrumb.rb  button.rb
-    card.rb   code.rb    details.rb  dl.rb  form.rb  input_stack.rb
-    link.rb   list.rb    menu.rb     modal.rb  nav.rb  prose.rb
+    card.rb   code.rb    details.rb  dl.rb  eyebrow.rb  form.rb
+    input_stack.rb  link.rb  list.rb  menu.rb  modal.rb  nav.rb
+    progress.rb  prose.rb
     segmented.rb  spinner.rb  status.rb  status_bar.rb  table.rb  tabs.rb
     toast.rb  toc.rb     toolbar.rb  tooltip.rb
 ```
