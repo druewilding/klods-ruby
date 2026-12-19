@@ -168,6 +168,9 @@ status("Offline")                               # span.klods-status: a dot besid
 status({variant: "success"}, "Online")
 status({variant: "success", pulse: true, role: "status"}, "Your turn")
 
+p([spinner, " Loading the files…"])   # a turning ring, in the text's color and size
+spinner({label: "Loading"})            # on its own, named for screen readers
+
 segmented({name: "theme", label: "Theme", value: "auto",   # radio buttons drawn as one pill
            options: [{label: "Auto", value: "auto"}, {label: "Light", value: "light"}, {label: "Dark", value: "dark"}]})
 segmented({name: "view", "aria-labelledby": "view-label", options: ["Day", "Week", "Month"]})
@@ -246,6 +249,15 @@ form([
 - Adds `aria-describedby` pointing to the help or error text
 - Adds `aria-invalid="true"` on the input when an error is present
 
+`input_stack` puts inputs, selects and textareas one above another in one frame, like a commit's subject and description. Give it an `aria-label`, and each control its own:
+
+```ruby
+input_stack({"aria-label": "Commit message"}, [
+  input({placeholder: "Subject", "aria-label": "Subject"}),
+  textarea({rows: 3, placeholder: "Description (optional)", "aria-label": "Description"})
+])
+```
+
 ### Rails forms with `Klods::FormBuilder`
 
 In a Rails app, use `Klods::FormBuilder` to get fully wired klods form fields from a single call — label, input, error message, help text, and all aria attributes generated automatically.
@@ -319,6 +331,36 @@ toast_region
 toast({variant: "success"}, "Changes saved.")
 ```
 
+### Toolbars, menus and status bars
+
+```ruby
+# Toolbar — one stop for Tab; ← → Home and End move between its buttons
+toolbar({"aria-label": "Repository"}, [
+  toolbar_group(toolbar_button({icon: folder_icon, label: "Open", title: "Open a folder"})),
+  toolbar_group([
+    toolbar_button({icon: download_icon, label: "Pull", count: 3, count_label: "3 to pull"}),
+    toolbar_button({icon: upload_icon, label: "Push", disabled: true})
+  ])
+])
+
+# Menu — sits in the page like any block
+menu([
+  menu_item({shortcut: "⌘C"}, "Copy"),
+  menu_item({shortcut: "⌘V", disabled: true}, "Paste"),
+  menu_separator,
+  menu_item({submenu: true}, "Share")
+])
+
+# Status bar — grow: true pushes the items after it to the end
+status_bar([
+  status_bar_item({icon: spinner, grow: true, title: "Pushing main to origin…"}, "Pushing main to origin…"),
+  status_bar_item({icon: branch_icon({size: "small"})}, "main"),
+  status_bar_item({button: true}, "Ln 12, Col 4")
+])
+```
+
+klods-js's `showMenu()`, which opens a menu at a right-click or under a button, and `toolbarButton`'s `menu` option need JS, so klods-ruby doesn't have them.
+
 ### Data display
 
 ```ruby
@@ -370,14 +412,15 @@ samp("output text")
 
 ### Icons
 
-All 19 icons from klods-js, in `snake_case`:
+All 25 icons from klods-js, in `snake_case`:
 
 ```ruby
-check_circle_icon
+branch_icon       branch_plus_icon  check_circle_icon
 chev_down_icon    chev_left_icon    chev_right_icon    chev_up_icon
-close_icon        copy_icon         danger_circle_icon  edit_icon
-external_link_icon eye_icon         eye_off_icon        info_circle_icon
-menu_icon         plus_icon         search_icon         trash_icon
+close_icon        copy_icon         danger_circle_icon download_icon
+edit_icon         external_link_icon eye_icon          eye_off_icon
+fetch_icon        folder_icon       info_circle_icon   menu_icon
+plus_icon         search_icon       trash_icon         upload_icon
 user_icon         warning_icon
 ```
 

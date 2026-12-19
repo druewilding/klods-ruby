@@ -14,17 +14,22 @@ module Klods
     include Klods::Components::Details
     include Klods::Components::Dl
     include Klods::Components::Form
+    include Klods::Components::InputStack
     include Klods::Components::Link
     include Klods::Components::List
+    include Klods::Components::Menu
     include Klods::Components::Modal
     include Klods::Components::Nav
     include Klods::Components::Prose
     include Klods::Components::Segmented
+    include Klods::Components::Spinner
     include Klods::Components::Status
+    include Klods::Components::StatusBar
     include Klods::Components::Toc
     include Klods::Components::Table
     include Klods::Components::Tabs
     include Klods::Components::Toast
+    include Klods::Components::Toolbar
     include Klods::Components::Tooltip
     include Klods::Icons
 
