@@ -17,8 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Not .ruby-version: newer runners only have the latest patch of each
+      # Ruby, so "3.3" always finds one
       - uses: ruby/setup-ruby@v1
         with:
+          ruby-version: "3.3"
           bundler-cache: true
 
       - name: Lint
