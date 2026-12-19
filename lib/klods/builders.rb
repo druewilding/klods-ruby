@@ -13,6 +13,7 @@ module Klods
     include Klods::Components::Code
     include Klods::Components::Details
     include Klods::Components::Dl
+    include Klods::Components::Eyebrow
     include Klods::Components::Form
     include Klods::Components::InputStack
     include Klods::Components::Link
@@ -20,6 +21,7 @@ module Klods
     include Klods::Components::Menu
     include Klods::Components::Modal
     include Klods::Components::Nav
+    include Klods::Components::Progress
     include Klods::Components::Prose
     include Klods::Components::Segmented
     include Klods::Components::Spinner

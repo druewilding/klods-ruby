@@ -158,6 +158,11 @@ sidebar_toggle           # hamburger button for mobile sidebar
 ```ruby
 card([card_title("Title"), card_body("Body"), card_footer("Footer")])
 card({elevated: true}, [...])
+card({clickable: true}, [card_title(card_link({href: "/scarf"}, "Scarf")), card_body("...")])   # click anywhere on it
+
+eyebrow("Chapter 2")                           # a small uppercase label above a title
+eyebrow({variant: "accent"}, "Cast on")
+h2({class: "klods-eyebrow"}, "Techniques")     # or as a heading
 
 badge                          # span.klods-badge
 badge({variant: "success"}, "Done")
@@ -170,6 +175,10 @@ status({variant: "success", pulse: true, role: "status"}, "Your turn")
 
 p([spinner, " Loading the files…"])   # a turning ring, in the text's color and size
 spinner({label: "Loading"})            # on its own, named for screen readers
+
+progress({value: 4, max: 70, label: "Step 4 of 70"})   # the browser's own <progress>, as a thin bar
+progress({variant: "success", value: 1, label: "Uploaded"})
+progress({label: "Loading"})                           # no value: a short bar slides along it
 
 segmented({name: "theme", label: "Theme", value: "auto",   # radio buttons drawn as one pill
            options: [{label: "Auto", value: "auto"}, {label: "Light", value: "light"}, {label: "Dark", value: "dark"}]})
@@ -185,6 +194,8 @@ button("Click me")
 button({variant: "primary"}, "Save")
 button({variant: "danger"}, "Delete")
 button({variant: "ghost"}, "Cancel")
+button({variant: "ghost-danger"}, "Reset")   # red text, for actions that shouldn't shout
+button({size: "small"}, "Resume")             # size: "small" | "medium" | "large"
 button({type: "submit"}, "Submit")
 
 box("Content in a box")
@@ -393,6 +404,13 @@ list([
   list_item("Plain item"),
   list_item({href: "/page"}, "Link item"),
   list_item({lead: badge("!"), trail: chev_right_icon}, "With slots")
+])
+
+# Steps — a numbered list with done and current steps
+steps([
+  step({done: true}, "Cast on"),
+  step({current: true}, "Knit 20 rows"),
+  step({href: "#cast-off"}, "Cast off")   # or onclick:, to jump to it
 ])
 
 # Avatar
