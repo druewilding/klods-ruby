@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.10.0...klods-ruby/v1.11.0) (2026-12-19)
+
+
+### Features
+
+* Add the progress, eyebrow, step list and clickable card builders, and button sizes and ghost danger ([#37](https://github.com/druewilding/klods-ruby/issues/37)) ([6ae22bc](https://github.com/druewilding/klods-ruby/commit/6ae22bcaaf697b3ce803b4f6bcea5f85b15181fd))
+
 ## [1.10.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.9.0...klods-ruby/v1.10.0) (2026-12-19)
 
 
