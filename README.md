@@ -30,6 +30,8 @@ Or install via npm and serve it yourself:
 npm install klods-css
 ```
 
+The playful theme uses Comic Neue, which comes with klods-css in `dist/fonts`. If you copy `klods.css` into your app (into `app/assets/stylesheets`, say), copy the `fonts` folder next to it too, or playful falls back to Comic Sans or the system's own font.
+
 ## Quick start
 
 ### Plain Ruby
@@ -434,11 +436,11 @@ bundle exec standardrb --fix  # auto-fix style
 
 ## Releasing
 
-Releases are automated with [Release Please](https://github.com/googleapis/release-please):
+Releases are made with [Release Please](https://github.com/googleapis/release-please), when you choose:
 
 1. Commit with [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`)
-2. Release Please opens a Release PR bumping `version.rb` and updating `CHANGELOG.md`
-3. Merging that PR publishes the gem to RubyGems automatically
+2. When you're ready to release, run **Release please** by hand (Actions → Release please → Run workflow). It opens a Release PR bumping `version.rb` and updating `CHANGELOG.md`
+3. Merging that PR makes the release, which starts **Release**, which publishes the gem to RubyGems. To publish a release again, run Release by hand with its tag
 
 ### First-time setup
 
