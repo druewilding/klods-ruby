@@ -18,6 +18,8 @@ Or add to your `Gemfile`:
 gem "klods-ruby"
 ```
 
+It needs Ruby 3.1 or newer.
+
 You still need the CSS. Grab it from a CDN:
 
 ```html
@@ -487,6 +489,8 @@ Apply a theme with a `data-theme` attribute on any ancestor element:
 ```
 
 ## Development
+
+You'll need the Ruby version in [`.ruby-version`](.ruby-version). CI runs the linter and tests on Ruby 3.3 and 4.1.
 
 ```sh
 bundle install
