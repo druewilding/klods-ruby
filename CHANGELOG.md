@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.11.0...klods-ruby/v1.12.0) (2026-12-29)
+
+
+### Features
+
+* Add outline and truncated badges ([#40](https://github.com/druewilding/klods-ruby/issues/40)) ([784921c](https://github.com/druewilding/klods-ruby/commit/784921ca8a6e03d96ff746b1af7d2193938abaa2))
+
 ## [1.11.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.10.0...klods-ruby/v1.11.0) (2026-12-19)
 
 
