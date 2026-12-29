@@ -10,18 +10,23 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    name: Lint & test
+  ruby:
+    name: Ruby ${{ matrix.ruby }}
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "4.1"]
 
     steps:
       - uses: actions/checkout@v7
 
       # Not .ruby-version: newer runners only have the latest patch of each
-      # Ruby, so "3.3" always finds one
+      # Ruby, so "4.1" always finds one
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
+          ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
       - name: Lint
@@ -29,3 +34,15 @@ jobs:
 
       - name: Test
         run: bundle exec rspec
+
+  # The branch rules for main require a check with this name, so it stays the
+  # same whichever Rubies are tested above
+  ci:
+    name: Lint & test
+    needs: ruby
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check that every Ruby passed
+        run: test "${{ needs.ruby.result }}" = "success"
