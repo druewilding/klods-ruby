@@ -35,6 +35,12 @@ RSpec.describe "form components" do
       expect(node.to_s).to include("Max 200 chars")
     end
 
+    it "uses an id of your own for the label, the control and the help text" do
+      html = field({label: "Email", id: "billing-email", help: "For receipts."}) { |id| input(id: id) }.to_s
+      expect(html).to include('for="billing-email"', '<input id="billing-email"', 'aria-describedby="billing-email-help"', '<p id="billing-email-help"')
+      expect(html).not_to include("klods-field-email")
+    end
+
     it "links label for to input id" do
       node = field({label: "Username"}) { |id| input(id: id) }
       html = node.to_s

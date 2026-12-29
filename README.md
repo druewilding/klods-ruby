@@ -170,6 +170,9 @@ badge                          # span.klods-badge
 badge({variant: "success"}, "Done")
 badge({variant: "danger"}, "!")
 badge({variant: "accent"}, "New")
+badge({variant: "accent", outline: true}, "main")                      # a ring and text, instead of solid
+badge({outline: true, style: "--klods-badge-color: #0e7490"}, "main")  # in any color
+badge({truncate: true, title: branch}, branch)                         # one line, long text ending in "…"
 
 status("Offline")                               # span.klods-status: a dot beside text
 status({variant: "success"}, "Online")
@@ -229,7 +232,7 @@ button_group([button("A"), button("B")])
 
 ### Forms
 
-`field` takes a block that receives the auto-generated `id`:
+`field` takes a block that receives the `id` for the control. It's made from the label, so when two fields on a page have the same label, give one an `id` of its own (`field({label: "Email", id: "billing-email"})`), or both labels belong to the first:
 
 ```ruby
 form([
@@ -323,7 +326,8 @@ modal([
   modal_panel([
     modal_header([modal_title("Confirm"), modal_close]),
     modal_body("Are you sure?"),
-    modal_actions([button("Cancel"), button({variant: "danger"}, "Delete")])
+    # An open modal focuses its first control, usually the ×, unless another has autofocus
+    modal_actions([button({autofocus: true}, "Cancel"), button({variant: "danger"}, "Delete")])
   ])
 ])
 
