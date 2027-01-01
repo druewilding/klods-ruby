@@ -89,6 +89,10 @@ module Klods
       '<g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.25c0-.55.45-1 1-1h3.25L7.75 5H13c.55 0 1 .45 1 1v6.75c0 .55-.45 1-1 1H3c-.55 0-1-.45-1-1z"/></g>',
       "0 0 16 16"
     )
+    HOME_ICON = _make_icon(
+      '<path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M1.75 7.75L8 2.25l6.25 5.5M3.5 6.5v7h3.25v-3.75h2.5v3.75h3.25v-7"/>',
+      "0 0 16 16"
+    )
     INFO_CIRCLE_ICON = _make_icon(
       '<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path stroke="currentColor" stroke-width="1" stroke-linecap="round" d="M8 7.5v3.5"/><circle cx="8" cy="5.5" r="0.75" fill="currentColor"/>',
       "0 0 16 16"
@@ -96,6 +100,10 @@ module Klods
     MENU_ICON = _make_icon(
       '<rect y="3" width="20" height="2" rx="1" fill="currentColor"/><rect y="9" width="20" height="2" rx="1" fill="currentColor"/><rect y="15" width="20" height="2" rx="1" fill="currentColor"/>',
       "0 0 20 20"
+    )
+    MORE_ICON = _make_icon(
+      '<g fill="currentColor"><circle cx="3" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="13" cy="8" r="1.5"/></g>',
+      "0 0 16 16"
     )
     PLUS_ICON = _make_icon(
       '<path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 3v10M3 8h10"/>',
@@ -139,8 +147,10 @@ module Klods
     def eye_off_icon(props = nil) = EYE_OFF_ICON.call(props)
     def fetch_icon(props = nil) = FETCH_ICON.call(props)
     def folder_icon(props = nil) = FOLDER_ICON.call(props)
+    def home_icon(props = nil) = HOME_ICON.call(props)
     def info_circle_icon(props = nil) = INFO_CIRCLE_ICON.call(props)
     def menu_icon(props = nil) = MENU_ICON.call(props)
+    def more_icon(props = nil) = MORE_ICON.call(props)
     def plus_icon(props = nil) = PLUS_ICON.call(props)
     def search_icon(props = nil) = SEARCH_ICON.call(props)
     def trash_icon(props = nil) = TRASH_ICON.call(props)

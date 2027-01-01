@@ -39,6 +39,34 @@ module Klods
       Node.new(tag, props, children)
     end
 
+    # Whether it's HTML that Rails knows is safe, such as what link_to gives
+    def html?(child)
+      child.is_a?(String) && child.respond_to?(:html_safe?) && child.html_safe?
+    end
+
+    def escape_html(str)
+      str.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;").gsub("'", "&#39;")
+    end
+
+    # Whether there's nothing to show, as with note: nil or name: ""
+    def empty?(child)
+      case child
+      when nil, true, false, "" then true
+      when Array then child.all? { |one| empty?(one) }
+      else false
+      end
+    end
+
+    # What active: adds to a link besides its class, so that screen readers say
+    # it's the current one: "location" for a section of the page, and "page"
+    # for anything else. An aria-current of your own wins.
+    def with_aria_current(props)
+      props = props.transform_keys(&:to_s)
+      return props unless props["active"]
+      section = props["href"].to_s.match?(/\A#./)
+      {"aria-current" => section ? "location" : "page"}.merge(props)
+    end
+
     # BEM builder factory — resolves modifier props into BEM classes, passes
     # everything else through as HTML attributes.
     def build(tag:, base:, modifiers: {}, props: {}, children: nil)

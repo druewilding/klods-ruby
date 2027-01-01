@@ -3,6 +3,11 @@ require "spec_helper"
 RSpec.describe "form components" do
   include Klods::Builders
 
+  it "groups options in a select" do
+    html = select(optgroup({label: "Nordic"}, [option("Denmark"), option("Norway")])).to_s
+    expect(html).to include('<optgroup label="Nordic"><option>Denmark</option><option>Norway</option></optgroup>')
+  end
+
   describe "form" do
     it "renders a klods-form element" do
       expect(form.to_s).to include("klods-form")

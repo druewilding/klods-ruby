@@ -1,4 +1,5 @@
 require "spec_helper"
+require "active_support/core_ext/string/output_safety"
 
 RSpec.describe Klods::Node do
   include Klods::Builders
@@ -49,5 +50,12 @@ RSpec.describe Klods::Node do
   it "expands aria hash into hyphenated aria-* attributes" do
     expect(el("button", {aria: {label: "Close", expanded: "false"}}).to_s)
       .to eq('<button aria-label="Close" aria-expanded="false"></button>')
+  end
+
+  it "leaves HTML alone when Rails knows it's safe, and escapes everything else" do
+    safe = '<a href="/">Hi</a>'.html_safe
+    expect(Klods::Node.new("p", {}, [safe, " <b>"]).to_s).to eq('<p><a href="/">Hi</a> &lt;b&gt;</p>')
+    expect(Klods::Node.new("p", {title: 'a "b"'.html_safe}).to_s).to eq('<p title="a &quot;b&quot;"></p>')
+    expect(Klods::Node.new("p", {}, safe + "<i>").to_s).to eq('<p><a href="/">Hi</a>&lt;i&gt;</p>')
   end
 end

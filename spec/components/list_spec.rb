@@ -3,6 +3,13 @@ require "spec_helper"
 RSpec.describe "list + list_item" do
   include Klods::Builders
 
+  it "has a quieter second line for a note" do
+    expect(list_item({note: "4 balls"}, "Wool").to_s).to eq(
+      '<li class="klods-list__item"><span class="klods-list__content">Wool<span class="klods-list__note">4 balls</span></span></li>'
+    )
+    expect(list_item({note: "4 balls", href: "/wool"}, "Wool").to_s).to include('<a href="/wool" class="klods-list__link"><span class="klods-list__content">')
+  end
+
   it "renders a basic list" do
     node = list([list_item("One"), list_item("Two")])
     expect(node.to_s).to eq(

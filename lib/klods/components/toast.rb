@@ -1,6 +1,84 @@
+require "json"
+
 module Klods
   module Components
     module Toast
+      # Shows a toast, as klods-js's showToast does: (message, class, duration).
+      # It goes by itself once there's been time to read it, but not while it's
+      # being pointed at or has focus, and then the whole wait starts again.
+      #
+      # Nothing outside an open modal dialog can be on top of it, or be clicked.
+      # So while one is open, toasts go in a region inside the one on top, and
+      # any that are left when it closes move back out to the page.
+      SHOW_TOAST_JS = <<~JS.lines.map(&:strip).join.freeze
+        function(message,cls,duration){
+        function isModal(d){try{return d.open&&d.matches(':modal')}catch(e){return false}}
+        function topDialog(){
+        var open=[...document.querySelectorAll('dialog')].filter(isModal);
+        if(open.length<2)return open[0];
+        return open.filter(d=>{
+        var b=d.getBoundingClientRect();
+        return d.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))
+        }).pop()||open.pop()
+        }
+        function region(){
+        var d=topDialog();
+        var r=[...document.querySelectorAll('.klods-toast-region')].find(r=>d?r.parentElement===d:!r.closest('dialog'));
+        if(r)return r;
+        r=document.createElement('div');
+        r.className='klods-toast-region';
+        r.setAttribute('aria-live','polite');
+        r.setAttribute('aria-atomic','false');
+        r.setAttribute('role','region');
+        r.setAttribute('aria-label','Notifications');
+        (d||document.body).appendChild(r);
+        if(d)moveOutAfter(d,r);
+        return r
+        }
+        function moveOutAfter(d,r){
+        var o=new MutationObserver(()=>{
+        if(r.isConnected&&isModal(d))return;
+        o.disconnect();
+        r.remove();
+        var left=[...r.childNodes];
+        if(!left.length)return;
+        region().append(...left);
+        left.forEach(t=>t.klodsRestart&&t.klodsRestart())
+        });
+        o.observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['open']})
+        }
+        function dismiss(){
+        toast.setAttribute('data-dismissing','');
+        var f=setTimeout(()=>toast.remove(),200);
+        toast.addEventListener('animationend',()=>{clearTimeout(f);toast.remove()},{once:true})
+        }
+        var place=region();
+        var toast=document.createElement('div');
+        toast.className=cls;
+        toast.setAttribute('role','status');
+        var body=document.createElement('span');
+        body.className='klods-toast__body';
+        body.textContent=message;
+        var close=document.createElement('button');
+        close.type='button';
+        close.className='klods-toast__close';
+        close.setAttribute('aria-label','Dismiss');
+        close.onclick=dismiss;
+        toast.append(body,close);
+        place.appendChild(toast);
+        if(duration<=0)return;
+        var timer,pointed=false,focused=false;
+        function wait(){clearTimeout(timer);if(!pointed&&!focused)timer=setTimeout(dismiss,duration)}
+        toast.addEventListener('pointerenter',()=>{pointed=true;wait()});
+        toast.addEventListener('pointerleave',()=>{pointed=false;wait()});
+        toast.addEventListener('focusin',()=>{focused=true;wait()});
+        toast.addEventListener('focusout',()=>{focused=false;wait()});
+        toast.klodsRestart=()=>{pointed=focused=false;wait()};
+        wait()
+        }
+      JS
+      private_constant :SHOW_TOAST_JS
+
       # Renders the live region container. Mount this once in your layout;
       # individual toasts are appended inside it (via JS on the client, or
       # server-rendered for SSR pre-populated notifications).
@@ -36,30 +114,18 @@ module Klods
       end
 
       # Renders a button that dynamically creates and shows a toast on click.
-      # message: the toast body text (string). toast_variant: toast style. duration: ms (0 = persistent).
+      # message: the toast body text (string). toast_variant: toast style.
+      # duration: how long it stays, in ms (0 = until it's dismissed). It's long
+      # enough to read the message when left out, and at least 5 seconds.
       def toast_trigger(a = nil, b = nil)
         props, children = Core.normalize_args(a, b)
         props = props.transform_keys(&:to_s)
         message = props.delete("message")
-        message = children if message.nil?
+        message = (message.nil? ? children : message).to_s
         variant = props.delete("toast_variant") || "default"
-        duration = props.key?("duration") ? props.delete("duration").to_i : 5000
-
-        escaped = message.to_s.gsub(/[\\']/) { |c| "\\#{c}" }
+        duration = props.delete("duration")&.to_i || [5000, 4000 + message.length * 50].max
         toast_class = (variant.to_s == "default") ? "klods-toast" : "klods-toast klods-toast--#{variant}"
-
-        dismiss_fn = "function _kd(e){e.setAttribute('data-dismissing','');var f=setTimeout(function(){e.remove()},200);e.addEventListener('animationend',function(){clearTimeout(f);e.remove()},{once:true})}"
-        get_region = "var r=document.querySelector('.klods-toast-region');" \
-          "if(!r){r=document.createElement('div');r.className='klods-toast-region';" \
-          "r.setAttribute('aria-live','polite');r.setAttribute('aria-atomic','false');" \
-          "r.setAttribute('role','region');r.setAttribute('aria-label','Notifications');" \
-          "document.body.appendChild(r)}"
-        make_toast = "var t=document.createElement('div');t.className='#{toast_class}';t.setAttribute('role','status');" \
-          "var b=document.createElement('span');b.className='klods-toast__body';b.textContent='#{escaped}';t.appendChild(b);" \
-          "var c=document.createElement('button');c.type='button';c.className='klods-toast__close';" \
-          "c.setAttribute('aria-label','Dismiss');c.onclick=function(){_kd(t)};t.appendChild(c);r.appendChild(t)"
-        auto_dismiss = (duration > 0) ? ";setTimeout(function(){_kd(t)},#{duration})" : ""
-        onclick = "(function(){#{dismiss_fn};#{get_region};#{make_toast}#{auto_dismiss}})()"
+        onclick = "(#{SHOW_TOAST_JS})(#{[message, toast_class, duration].map { |arg| JSON.generate(arg) }.join(",")})"
 
         Core.build(tag: "button", base: "klods-button",
           modifiers: {variant: ->(v) { (v && v.to_s != "default") ? "klods-button--#{v}" : nil }},
@@ -70,7 +136,8 @@ module Klods
       # Renders a button that removes all visible toasts on click.
       def clear_toasts_trigger(a = nil, b = nil)
         props, children = Core.normalize_args(a, b)
-        onclick = "document.querySelectorAll('.klods-toast-region').forEach(function(r){r.remove()})"
+        # Emptied too, or a dialog's toasts would be moved out to the page
+        onclick = "document.querySelectorAll('.klods-toast-region').forEach(function(r){r.replaceChildren();r.remove()})"
         Core.build(tag: "button", base: "klods-button",
           modifiers: {variant: ->(v) { (v && v.to_s != "default") ? "klods-button--#{v}" : nil }},
           props: props.transform_keys(&:to_s).merge("type" => "button", "onclick" => onclick),

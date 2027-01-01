@@ -25,13 +25,14 @@ module Klods
         Core.build(tag: "ul", base: "klods-nav__list", props: props, children: children)
       end
 
+      # active: true marks the link to the current page, for screen readers too.
       def nav_link(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
         children = klods_capture(&block) if block
         link = Core.build(
           tag: "a", base: "klods-nav__link",
           modifiers: {active: "klods-nav__link--active"},
-          props: props, children: children
+          props: Core.with_aria_current(props), children: children
         )
         Core.el("li", {}, link)
       end

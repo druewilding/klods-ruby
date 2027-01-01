@@ -105,6 +105,14 @@ module Klods
         Core.el("option", props, children)
       end
 
+      # A group of options in a select, with a name:
+      # optgroup({label: "Nordic"}, [option("Denmark"), option("Norway")])
+      def optgroup(a = nil, b = nil, &block)
+        props, children = Core.normalize_args(a, b)
+        children = klods_capture(&block) if block
+        Core.el("optgroup", props, children)
+      end
+
       def textarea(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
         children = klods_capture(&block) if block
@@ -166,47 +174,96 @@ module Klods
         Core.el("div", attrs, group_children)
       end
 
+      # A switch for a form with a Save button, or for a script that listens
+      # for its change. note: is a quieter second line, for what it does. The
+      # ids that needs are made from the letters a to z in the label, so set an
+      # id when two on a page have the same label, or would without letters like
+      # æ and å.
       def switch_input(props)
         props = props.transform_keys(&:to_s)
         label_text = props.delete("label")
+        note = props.delete("note")
         reverse = props.delete("reverse")
         extra_class = props.delete("class")
+        aria, parts = _switch_parts(label_text, note, props["id"])
 
-        input_attrs = {"type" => "checkbox", "class" => "klods-switch__input", "role" => "switch"}
+        input_attrs = {"type" => "checkbox", "class" => "klods-switch__input", "role" => "switch"}.merge(aria)
         %w[name value checked disabled].each do |key|
           val = props.delete(key)
           input_attrs[key] = val unless val.nil?
         end
 
-        cls = Core.class_names("klods-switch", reverse ? "klods-switch--reverse" : nil, Core.resolve_class(extra_class))
         Core.el(
           "label",
-          props.merge("class" => cls.empty? ? nil : cls).compact,
-          [
-            Node.new("input", input_attrs),
-            Core.el("span", {"class" => "klods-switch__track"}),
-            Core.el("span", {"class" => "klods-switch__label"}, label_text)
-          ]
+          props.merge("class" => _switch_class(reverse, extra_class)),
+          [Node.new("input", input_attrs), *parts]
         )
+      end
+
+      # A switch that saves itself. It's a submit button, so pressing it sends
+      # its form, with its own name and value and no other switch's. Make the
+      # value what pressing it should change the setting to. It doesn't flip by
+      # itself: the page that comes back shows it with the new checked:.
+      #
+      #   switch_button({label: "Weekly email", name: "weekly", value: "0", checked: true})
+      def switch_button(props)
+        props = props.transform_keys(&:to_s)
+        label_text = props.delete("label")
+        note = props.delete("note")
+        checked = props.delete("checked")
+        reverse = props.delete("reverse")
+        extra_class = props.delete("class")
+        aria, parts = _switch_parts(label_text, note, props["id"])
+
+        attrs = {"type" => "submit", "role" => "switch", "aria-checked" => checked ? "true" : "false"}
+          .merge(aria).merge(props).merge("class" => _switch_class(reverse, extra_class))
+        Core.el("button", attrs, parts)
       end
 
       private
 
+      def _switch_class(reverse, extra_class)
+        Core.merge_classes("klods-switch", reverse ? "klods-switch--reverse" : nil, extra_class)
+      end
+
+      # The track and the label. A note is inside the label, so without these
+      # attributes on the control, screen readers would read it out as part of
+      # its name.
+      def _switch_parts(label, note, id)
+        track = Core.el("span", {"class" => "klods-switch__track"})
+        if Core.empty?(note)
+          return [{}, [track, Core.el("span", {"class" => "klods-switch__label"}, label)]]
+        end
+
+        base = id || Core.slug_id("klods-switch", label)
+        [
+          {"aria-labelledby" => "#{base}-label", "aria-describedby" => "#{base}-note"},
+          [
+            track,
+            Core.el("span", {"class" => "klods-switch__label"}, [
+              Core.el("span", {"id" => "#{base}-label"}, label),
+              Core.el("span", {"id" => "#{base}-note", "class" => "klods-switch__note"}, note)
+            ])
+          ]
+        ]
+      end
+
+      # A description the control already has, like a switch's note, is kept.
       def _patch_aria_attrs(node, aria_attrs)
         return node if aria_attrs.empty?
+        return _patch_control(node, aria_attrs) if FORM_CONTROLS.include?(node.tag)
 
-        if FORM_CONTROLS.include?(node.tag)
-          Node.new(node.tag, node.attrs.merge(aria_attrs), node.children)
-        else
-          patched_children = node.children.map do |child|
-            if child.is_a?(Node) && FORM_CONTROLS.include?(child.tag)
-              Node.new(child.tag, child.attrs.merge(aria_attrs), child.children)
-            else
-              child
-            end
-          end
-          Node.new(node.tag, node.attrs, patched_children)
+        patched_children = node.children.map do |child|
+          (child.is_a?(Node) && FORM_CONTROLS.include?(child.tag)) ? _patch_control(child, aria_attrs) : child
         end
+        Node.new(node.tag, node.attrs, patched_children)
+      end
+
+      def _patch_control(control, aria_attrs)
+        described_by = [control.attrs["aria-describedby"], aria_attrs["aria-describedby"]].compact.join(" ")
+        attrs = control.attrs.merge(aria_attrs)
+        attrs["aria-describedby"] = described_by unless described_by.empty?
+        Node.new(control.tag, attrs, control.children)
       end
     end
   end

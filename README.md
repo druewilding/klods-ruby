@@ -228,7 +228,24 @@ toc([
 ])
 
 button_group([button("A"), button("B")])
+
+segmented_nav({"aria-label": "Period"}, [      # a segmented control made of links
+  segmented_link({href: "/week", active: true}, "Week"),
+  segmented_link({href: "/month"}, "Month")
+])
+
+pagination({previous: "?page=1", next: "?page=3"}, "Page 2 of 5")
+pagination({previous: "?page=3", previous_label: "Older"})   # leave out the one there's no page for
+
+# Along the bottom of a phone. Put it in page, after everything else
+bottom_nav([
+  bottom_nav_item({href: "/", icon: home_icon, active: true}, "Home"),
+  bottom_nav_item({href: "/projects", icon: folder_icon}, "Projects"),
+  bottom_nav_more                              # opens the sidebar, with klods.js
+])
 ```
+
+`active: true` on a link also sets `aria-current`, so that screen readers say it's the current one.
 
 ### Forms
 
@@ -254,10 +271,18 @@ form([
     radio({label: "Red", name: "colour", value: "red"}),
     radio({label: "Blue", name: "colour", value: "blue"})
   ]),
-  switch_input({label: "Enable notifications", name: "notify"}),
+  switch_input({label: "Enable notifications", name: "notify", note: "Only on weekdays"}),
   button({type: "submit", variant: "primary"}, "Submit")
 ])
 ```
+
+`switch_button` is a switch that saves itself. It's a submit button, so give it the `value` that pressing it should change the setting to:
+
+```ruby
+switch_button({label: "Weekly email", name: "weekly", value: "0", checked: true})
+```
+
+`optgroup` makes groups in a `select`: `optgroup({label: "Nordic"}, [option("Denmark"), option("Norway")])`.
 
 `field` automatically:
 - Generates an `id` from the label when none is provided
@@ -339,6 +364,12 @@ tabs([
 
 # Disclosure
 details([summary("Show more"), p("Hidden content.")])
+details({variant: "button"}, [...])   # quieter, with no frame: "button" or "plain"
+
+# Copy button: says "Copied" for a moment
+copy_button({text: "npm i klods-css"}, "Copy command")
+copy_button({from: "my-code"}, "Copy code")                                    # from the element with that id
+copy_button({text: "npm i klods-css", icon_only: true, "aria-label": "Copy command"})
 
 # Tooltip
 tooltip({tip: "Click to copy", position: "above"}, button("Copy"))
@@ -346,7 +377,18 @@ tooltip({tip: "Click to copy", position: "above"}, button("Copy"))
 # Toast region — render once in your layout; toast() for SSR pre-filled notifications
 toast_region
 toast({variant: "success"}, "Changes saved.")
+
+# A button that shows a toast. It stays long enough to read, and waits while it's pointed at
+toast_trigger({message: "Changes saved.", toast_variant: "success"}, "Save")
 ```
+
+`copy_button` and `bottom_nav_more` need `klods.js`, a small script that comes with klods-css:
+
+```html
+<script src="https://unpkg.com/klods-css/dist/klods.js"></script>
+```
+
+If you use klods-js instead, or your pages don't allow inline JavaScript, pass `onclick: nil`, and call klods-js's `copyText(button)` or `toggleSidebar(button)` from a script of your own.
 
 ### Toolbars, menus and status bars
 
@@ -404,12 +446,30 @@ table_wrap(
     ])
   ])
 )
+td({numeric: true}, "€320.00")                 # lined up at the end, in th too
+
+# Amounts
+numeric({variant: "success"}, "+€40.00")       # digits of equal width, in a status color
+stat({label: "Left to spend"}, "€320")         # one big number, with a small label above it
+
+# Empty state: a picture, a heading, words and a button or two
+empty_state({picture: "🧶", heading: "No projects yet", actions: button("Add a project")}, "What will you make first?")
+empty_state({picture: search_icon, size: "small"}, "Nothing found.")
+
+# Chat
+chat([
+  chat_note("Today"),
+  chat_bubble({you: true, footer: "10:02"}, "Is there any cake left?"),
+  chat_bubble({name: "Ari", avatar: avatar({emoji: "🦊"}), color: 3}, "Define cake."),
+  chat_bubble({name: "Ari"}, typing_dots)
+])
 
 # List
 list([
   list_item("Plain item"),
   list_item({href: "/page"}, "Link item"),
-  list_item({lead: badge("!"), trail: chev_right_icon}, "With slots")
+  list_item({lead: badge("!"), trail: chev_right_icon}, "With slots"),
+  list_item({note: "4 balls left"}, "Green wool")   # a quieter second line
 ])
 
 # Steps — a numbered list with done and current steps
@@ -423,7 +483,48 @@ steps([
 avatar({src: "/photo.jpg", name: "Drue Wilding"})
 avatar({name: "Drue Wilding"})    # falls back to initials DW
 avatar                            # falls back to user icon
+avatar({emoji: "🧶", color: 2})   # for things rather than people, on a chart color
 ```
+
+### Charts
+
+All of them are SVG and CSS, with no JavaScript. They can be drawn in the theme's seven chart colors (`1` to `7`), `"rest"`, or a status color (`"success"`, `"warning"`, `"danger"` or `"info"`).
+
+```ruby
+items = [
+  {label: "Wool", value: 320, amount: "€320", href: "/wool"},
+  {label: "Needles", value: 45, amount: "€45", note: "2 payments"}
+]
+
+bar_list({items: items})                       # a bar chart that's also a list
+bar({value: 30, max: 50, mark: 40})            # one bar, with a line at 40
+
+chart_pair([                                   # side by side, when there's room
+  donut({items: items}, stat({label: "Spent"}, "€365")),
+  chart_list({items: items})                   # the same in words, in the same colors
+])
+
+column_chart({
+  label: "Spending",
+  format: ->(n) { "€#{n}" },                   # how to write an amount
+  items: [
+    {label: "Nov", name: "November", value: 280, href: "/november"},
+    {label: "Dec", name: "December", value: 410, href: "/december", current: true}
+  ]
+})
+column_chart({                                 # two columns each, with nil for a gap
+  series: [{label: "In"}, {label: "Out", color: "rest"}],
+  items: [{label: "Nov", value: [300, 280]}, {label: "Dec", value: [300, nil]}]
+})
+
+line_chart({below_zero: "danger", items: [{label: "1 May", value: 320}, {label: "2 May", value: -40}]})
+line_chart({steps: true, items: [...]})        # straight up or down, for a total that grows
+sparkline({values: [3, 5, 4], label: "Going up"})   # a tiny line, to go beside an amount
+
+box({class: chart_color(2)}, "…")              # sets --klods-chart-color, for pieces of your own
+```
+
+`column_chart` and `line_chart` also take `color:`, `axis: false` (no amounts up the side) and `max:` (room for at least that much), and `line_chart` and `sparkline` take `min:`. Values can be any kind of number, including `BigDecimal`. `format:` gets an Integer when the number is whole, and a Float otherwise. In Rails, it can use helpers like `number_to_currency`.
 
 ### Code
 
@@ -436,16 +537,16 @@ samp("output text")
 
 ### Icons
 
-All 25 icons from klods-js, in `snake_case`:
+All 27 icons from klods-js, in `snake_case`:
 
 ```ruby
 branch_icon       branch_plus_icon  check_circle_icon
 chev_down_icon    chev_left_icon    chev_right_icon    chev_up_icon
 close_icon        copy_icon         danger_circle_icon download_icon
 edit_icon         external_link_icon eye_icon          eye_off_icon
-fetch_icon        folder_icon       info_circle_icon   menu_icon
-plus_icon         search_icon       trash_icon         upload_icon
-user_icon         warning_icon
+fetch_icon        folder_icon       home_icon          info_circle_icon
+menu_icon         more_icon         plus_icon          search_icon
+trash_icon        upload_icon       user_icon          warning_icon
 ```
 
 Each accepts optional props:
