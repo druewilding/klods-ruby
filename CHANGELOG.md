@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.12.0...klods-ruby/v1.13.0) (2027-01-01)
+
+
+### Features
+
+* Add charts, chat bubbles and everything else new in klods-js 4.6 ([#42](https://github.com/druewilding/klods-ruby/issues/42)) ([3750d0f](https://github.com/druewilding/klods-ruby/commit/3750d0f1a75b95fbb127fffe514029ca12fe30ef))
+
 ## [1.12.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.11.0...klods-ruby/v1.12.0) (2026-12-29)
 
 
