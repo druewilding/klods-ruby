@@ -11,6 +11,8 @@ module Klods
         )
       end
 
+      # lead: and trail: go at the start and the end, note: is a quieter second
+      # line under the item's own text, and href: makes the whole row a link.
       def list_item(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
         children = klods_capture(&block) if block
@@ -18,6 +20,7 @@ module Klods
 
         lead = props.delete("lead")
         trail = props.delete("trail")
+        note = props.delete("note")
         href = props.delete("href")
         extra_class = props.delete("class")
 
@@ -27,12 +30,15 @@ module Klods
           Core.resolve_class(extra_class)
         )
 
-        has_slots = !lead.nil? || !trail.nil?
+        has_slots = !lead.nil? || !trail.nil? || !note.nil?
 
         build_slots = lambda do
           parts = []
           parts << Core.el("span", {"class" => "klods-list__lead"}, lead) if lead
-          parts << Core.el("span", {"class" => "klods-list__content"}, children)
+          parts << Core.el("span", {"class" => "klods-list__content"}, [
+            children,
+            note.nil? ? nil : Core.el("span", {"class" => "klods-list__note"}, note)
+          ])
           parts << Core.el("span", {"class" => "klods-list__trail"}, trail) if trail
           parts
         end

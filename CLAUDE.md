@@ -30,18 +30,23 @@ lib/klods/
   node.rb            # Node + RawHtml
   html.rb            # Raw HTML tag shortcuts (p, div, h1–h6, a, span, ...)
   layout.rb          # page, header, sidebar, content, footer, stack, cluster, ...
-  utilities.rb       # push, fill
-  icons.rb           # All 25 icon builders
+  utilities.rb       # push, fill, numeric
+  chart.rb           # The sums and the frame the charts share (not builders)
+  icons.rb           # All 27 icon builders
   rails_safety.rb    # RailsSafety module (prepended on Node in Rails)
   railtie.rb         # Includes Builders into ActionView::Base, prepends RailsSafety
   components/
-    alert.rb  avatar.rb  badge.rb  box.rb  breadcrumb.rb  button.rb
-    card.rb   code.rb    details.rb  dl.rb  eyebrow.rb  form.rb
-    input_stack.rb  link.rb  list.rb  menu.rb  modal.rb  nav.rb
-    progress.rb  prose.rb
-    segmented.rb  spinner.rb  status.rb  status_bar.rb  table.rb  tabs.rb
-    toast.rb  toc.rb     toolbar.rb  tooltip.rb
+    alert.rb  avatar.rb  badge.rb  bar.rb  bottom_nav.rb  box.rb
+    breadcrumb.rb  button.rb  card.rb  chart_color.rb  chart_list.rb
+    chat.rb  code.rb  column_chart.rb  copy_button.rb  details.rb  dl.rb
+    donut.rb  empty_state.rb  eyebrow.rb  form.rb  input_stack.rb
+    line_chart.rb  link.rb  list.rb  menu.rb  modal.rb  nav.rb
+    pagination.rb  progress.rb  prose.rb  segmented.rb  sparkline.rb
+    spinner.rb  stat.rb  status.rb  status_bar.rb  table.rb  tabs.rb
+    toast.rb  toc.rb  toolbar.rb  tooltip.rb
 ```
+
+Views get every method in the builder modules, so helpers for the sums go in `Klods::Chart`, or a private module like `Donut::Ring`, not beside the builders.
 
 `Klods::Builders` includes all the modules and is the single include point for consumers.
 
@@ -71,6 +76,11 @@ end
 - **`modal_close`** — leaf button; no children concept.
 - **`toolbar(a, b, &block)`** — introspects its children as `Node` objects to find the buttons, and gives all but the first usable one `tabindex="-1"`, as klods-js does. With a block the children are raw HTML, so every button stays a Tab stop until the arrow keys are used. Its arrow keys are an inline `onkeydown` (klods-js adds them in JS), the only difference from klods-js's HTML.
 - **`toolbar_button(props)`** — leaf; takes `icon`, `label`, `count` and `count_label`. It raises for `menu:`, which needs klods-js (`showMenu`).
+- **`bar`**, **`bar_list`**, **`chart_list`**, **`column_chart`**, **`line_chart`**, **`sparkline`** — one props hash, with the data in `items:` (or `values:`); no children.
+- **`donut(props, children, &block)`** — looks for a long amount in a `stat` among its children, to write it smaller. With a block it finds it in the HTML instead.
+- **`copy_button`**, **`bottom_nav_more`** — klods-js wires these in JS. Here they have an inline `onclick` that calls `klods.js`, which comes with klods-css. `onclick: nil` leaves it out.
+- **`toast_trigger`** — its inline `onclick` is a copy of klods-js's `showToast`, so change them together.
+- **`typing_dots(props)`**, **`switch_button(props)`** — no children.
 - **`spinner(props)`**, **`menu_separator(props)`** — leaf elements; no children.
 - **`input`**, **`checkbox`**, **`radio`**, **`radio_group`**, **`switch_input`**, **`segmented`** — form leaf elements.
 - **`sidebar_toggle`**, **`text`** — layout leaf elements.

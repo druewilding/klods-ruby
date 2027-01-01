@@ -7,24 +7,40 @@ module Klods
 
       private_constant :AVATAR_SIZE_PX, :USER_SVG_INNER
 
+      # A picture (src:), or an emoji, or the initials of name:, or an icon of a
+      # person, whichever it has first. An emoji is for things rather than
+      # people, and screen readers skip it unless there's a name. color: is a
+      # soft background in one of the chart colors, for all but a picture.
+      #
+      #   avatar({src: "/photo.jpg", name: "Ada Lovelace"})
+      #   avatar({emoji: "🧶", color: 2})
       def avatar(props = nil)
         props = (props || {}).transform_keys(&:to_s)
         src = props.delete("src")
+        emoji = props.delete("emoji")
         name = props.delete("name")
+        color = props.delete("color")
         size = (props.delete("size") || "medium").to_s
         extra_class = props.delete("class")
 
-        has_initials = src.nil? && !name.nil?
-        cls = Core.class_names(
+        has_src = !Core.empty?(src)
+        has_emoji = !has_src && !Core.empty?(emoji)
+        has_name = !Core.empty?(name)
+        cls = Core.merge_classes(
           "klods-avatar",
           (size != "medium") ? "klods-avatar--#{size}" : nil,
-          has_initials ? "klods-avatar--initials" : nil,
-          Core.resolve_class(extra_class)
+          (has_name && !has_src && !has_emoji) ? "klods-avatar--initials" : nil,
+          has_emoji ? "klods-avatar--emoji" : nil,
+          color ? "klods-avatar--tinted" : nil,
+          chart_color(color),
+          extra_class
         )
 
-        content = if src
+        content = if has_src
           Core.el("img", {"src" => src, "alt" => name.to_s, "class" => "klods-avatar__img"})
-        elsif name
+        elsif has_emoji
+          Core.el("span", {"aria-hidden" => "true"}, emoji)
+        elsif has_name
           initials = name.strip.split(/\s+/).first(2).map { |w| w[0]&.upcase || "" }.join
           Core.el("span", {"aria-hidden" => "true"}, initials)
         else
@@ -33,8 +49,8 @@ module Klods
           Core.el("span", {"aria-hidden" => "true", "class" => "klods-icon"}, Core.raw(svg))
         end
 
-        span_attrs = props.merge("class" => cls.empty? ? nil : cls).compact
-        if has_initials
+        span_attrs = props.merge("class" => cls)
+        if has_name && !has_src
           span_attrs["role"] = "img"
           span_attrs["aria-label"] = name
         end

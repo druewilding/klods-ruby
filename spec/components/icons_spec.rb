@@ -29,16 +29,16 @@ RSpec.describe "icons" do
     expect(search_icon({size: "large"}).to_s).to include('width="32"')
   end
 
-  it "renders all 25 icon builders without error" do
+  it "renders all 27 icon builders without error" do
     icons = [
       branch_icon, branch_plus_icon, check_circle_icon, chev_down_icon,
       chev_left_icon, chev_right_icon, chev_up_icon, close_icon, copy_icon,
       danger_circle_icon, download_icon, edit_icon, external_link_icon,
       eye_icon, eye_off_icon, fetch_icon, folder_icon, info_circle_icon,
-      menu_icon, plus_icon, search_icon, trash_icon, upload_icon, user_icon,
+      home_icon, menu_icon, more_icon, plus_icon, search_icon, trash_icon, upload_icon, user_icon,
       warning_icon
     ]
-    expect(icons.length).to eq(25)
+    expect(icons.length).to eq(27)
     icons.each { |icon| expect(icon.to_s).to include("klods-icon") }
   end
 

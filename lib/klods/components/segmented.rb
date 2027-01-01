@@ -37,6 +37,31 @@ module Klods
         attrs["class"] = cls.empty? ? nil : cls
         Core.el("div", attrs.compact, items)
       end
+
+      # A segmented control made of links, for a few ways to look at the same
+      # page. Fill it with segmented_links, and say what they're for with an
+      # aria-label.
+      #
+      #   segmented_nav({"aria-label": "Period"}, [
+      #     segmented_link({href: "/week", active: true}, "Week"),
+      #     segmented_link({href: "/month"}, "Month")
+      #   ])
+      def segmented_nav(a = nil, b = nil, &block)
+        props, children = Core.normalize_args(a, b)
+        children = klods_capture(&block) if block
+        Core.build(tag: "nav", base: "klods-segmented", props: props, children: children)
+      end
+
+      # active: true marks the one you're looking at, for screen readers too.
+      def segmented_link(a = nil, b = nil, &block)
+        props, children = Core.normalize_args(a, b)
+        children = klods_capture(&block) if block
+        Core.build(
+          tag: "a", base: "klods-segmented__option",
+          modifiers: {active: "klods-segmented__option--active"},
+          props: Core.with_aria_current(props), children: children
+        )
+      end
     end
   end
 end
