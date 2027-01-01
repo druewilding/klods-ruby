@@ -16,6 +16,12 @@ RSpec.describe "pagination" do
     expect(pagination({previous: nil, next: ""}).to_s).to eq('<nav aria-label="Pages" class="klods-pagination"></nav>')
   end
 
+  it "has a button, not a link to nowhere, when the href is nil" do
+    html = '<button type="button" id="n" class="klods-button klods-button--sm klods-pagination__next">Next</button>'
+    expect(pagination({next: {href: nil, id: "n"}}).to_s).to include(html)
+    expect(button({href: nil}, "Go").to_s).to eq('<button type="button" class="klods-button">Go</button>')
+  end
+
   it "takes attributes and other words" do
     html = pagination({previous: {href: "/older", rel: "next", class: "x"}, previous_label: "Older", next: {id: "n"}, next_label: "Newer", "aria-label": "Months"}).to_s
     expect(html).to start_with('<nav aria-label="Months"')

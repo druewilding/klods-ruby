@@ -30,7 +30,8 @@ module Klods
         extra_class = props.delete("class")
         onclick = if props.key?("onclick")
           theirs = props.delete("onclick")
-          theirs ? "#{theirs};#{COPY_JS}" : nil
+          # In a function, so that a return in it doesn't skip the copying
+          theirs ? "(function(event){#{theirs}}).call(this,event);#{COPY_JS}" : nil
         else
           COPY_JS
         end

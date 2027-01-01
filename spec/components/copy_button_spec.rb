@@ -35,7 +35,8 @@ RSpec.describe "copy_button" do
   end
 
   it "runs an onclick of your own first, and has none with nil" do
-    expect(copy_button({text: "x", onclick: "mine()"}).to_s).to include('onclick="mine();klods.copyText(this)"')
+    html = copy_button({text: "x", onclick: "return mine()"}).to_s
+    expect(html).to include('onclick="(function(event){return mine()}).call(this,event);klods.copyText(this)"')
     expect(copy_button({text: "x", onclick: nil}).to_s).not_to include("onclick")
   end
 end

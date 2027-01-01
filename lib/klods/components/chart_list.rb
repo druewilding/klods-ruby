@@ -21,7 +21,7 @@ module Klods
                 Core.el("span", {"class" => "klods-chart-list__name"}, label),
                 note.nil? ? nil : Core.el("span", {"class" => "klods-chart-list__note"}, note)
               ]),
-              Core.el("span", {"class" => "klods-chart-list__amount"}, amount.nil? ? Chart.plain(value) : amount)
+              Core.el("span", {"class" => "klods-chart-list__amount"}, amount.nil? ? Chart.write(value) : amount)
             ]))
         end
         Core.el("ul", props.merge("class" => Core.merge_classes("klods-chart-list", extra_class)), rows)

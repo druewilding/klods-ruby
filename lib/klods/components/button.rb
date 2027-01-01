@@ -24,9 +24,10 @@ module Klods
         props, children = Core.normalize_args(a, b)
         children = klods_capture(&block) if block
         str_props = props.transform_keys(&:to_s)
-        if str_props.key?("href")
+        if str_props["href"]
           Core.build(tag: "a", base: "klods-button", modifiers: BUTTON_MODIFIERS, props: str_props, children: children)
         else
+          str_props.delete("href")
           Core.build(
             tag: "button", base: "klods-button", modifiers: BUTTON_MODIFIERS,
             props: {"type" => "button"}.merge(str_props), children: children

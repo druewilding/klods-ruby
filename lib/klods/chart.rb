@@ -39,6 +39,24 @@ module Klods
       value.to_f
     end
 
+    # A number in words, never like 5.0e-05. Anything else is left as it is.
+    def write(value)
+      return value unless number?(value)
+      text = plain(value).to_s
+      tiny = text.match(/\A(-?)(\d)\.(\d+)e-(\d+)\z/)
+      return text unless tiny
+      digits = (tiny[2] + tiny[3]).sub(/0+\z/, "")
+      "#{tiny[1]}0.#{"0" * (tiny[4].to_i - 1)}#{digits}"
+    end
+
+    # Something as HTML with only words in it, for where tags wouldn't work.
+    # What a Rails helper gives can have entities in it, like &pound;, which are
+    # kept as they are.
+    def only_words(value)
+      return Core.escape_html(value.to_s) unless Core.html?(value)
+      value.to_str.gsub(/<[^>]*>/, "").gsub("<", "&lt;").gsub(">", "&gt;")
+    end
+
     # A number for an SVG, without a long tail
     def short(number, places = 2)
       plain(number.to_f.round(places))
@@ -167,13 +185,15 @@ module Klods
     # What something says when you point at it, which screen readers read too
     def words_for(item, series, format)
       amount = item["amount"]
-      if amount.nil?
-        amount = values_of(item["value"]).each_with_index.filter_map { |one, i|
-          [series&.dig(i, "label"), format.call(plain(one))].compact.join(" ") if number?(one)
+      amount = if amount.nil?
+        values_of(item["value"]).each_with_index.filter_map { |one, i|
+          [series&.dig(i, "label"), format.call(plain(one))].compact.map { |words| only_words(words) }.join(" ") if number?(one)
         }.join(", ")
+      else
+        only_words(amount)
       end
       name = item["name"].nil? ? item["label"] : item["name"]
-      [name, amount].map(&:to_s).reject(&:empty?).join(": ")
+      Core.raw([only_words(name), amount].reject(&:empty?).join(": "))
     end
 
     # A chart with its amounts up the side, its items side by side, and what
@@ -186,7 +206,7 @@ module Klods
     # for when there are too many.
     def frame(base:, props:, items:, series:, scale:, shapes:, swatch:, behind: nil, only_ends: false)
       label = props.delete("label")
-      format = props.delete("format") || ->(number) { number.to_s }
+      format = props.delete("format") || ->(number) { write(number) }
       axis = props.delete("axis") != false
       extra_class = props.delete("class")
 
@@ -223,11 +243,12 @@ module Klods
     end
 
     def frame_axis(ticks, scale, format)
+      amounts = ticks.map { |tick| Core.raw(only_words(format.call(tick))) }
       Core.el("div", {"class" => "klods-chart__axis", "aria-hidden" => "true"}, [
         # As wide as the longest amount, thanks to these, which aren't shown
-        ticks.map { |tick| Core.el("span", format.call(tick)) },
-        Core.el("svg", ticks.map { |tick|
-          Core.el("text", {"x" => "100%", "y" => percent(scale.down(tick)), "dy" => "0.35em"}, format.call(tick))
+        amounts.map { |amount| Core.el("span", amount) },
+        Core.el("svg", ticks.zip(amounts).map { |tick, amount|
+          Core.el("text", {"x" => "100%", "y" => percent(scale.down(tick)), "dy" => "0.35em"}, amount)
         })
       ])
     end

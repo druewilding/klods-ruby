@@ -66,7 +66,7 @@ module Klods
                 Core.el("span", {"class" => "klods-bar-list__name"}, label),
                 note.nil? ? nil : Core.el("span", {"class" => "klods-bar-list__note"}, note)
               ]),
-              Core.el("span", {"class" => "klods-bar-list__amount"}, amount.nil? ? Chart.plain(value) : amount),
+              Core.el("span", {"class" => "klods-bar-list__amount"}, amount.nil? ? Chart.write(value) : amount),
               bar({value: value, max: max, color: own_color, mark: mark})
             ]))
         end

@@ -77,12 +77,8 @@ module Klods
       case child
       when Node then child.to_s
       when RawHtml then child.html
-      else escape_html(child.to_s)
+      else Core.html?(child) ? child.to_str : Core.escape_html(child.to_s)
       end
-    end
-
-    def escape_html(str)
-      str.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;").gsub("'", "&#39;")
     end
 
     def escape_attr(str)

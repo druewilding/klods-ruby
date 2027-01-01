@@ -39,6 +39,15 @@ module Klods
       Node.new(tag, props, children)
     end
 
+    # Whether it's HTML that Rails knows is safe, such as what link_to gives
+    def html?(child)
+      child.is_a?(String) && child.respond_to?(:html_safe?) && child.html_safe?
+    end
+
+    def escape_html(str)
+      str.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;").gsub('"', "&quot;").gsub("'", "&#39;")
+    end
+
     # Whether there's nothing to show, as with note: nil or name: ""
     def empty?(child)
       case child

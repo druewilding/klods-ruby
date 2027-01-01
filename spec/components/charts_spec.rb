@@ -1,5 +1,6 @@
 require "spec_helper"
 require "bigdecimal"
+require "active_support/core_ext/string/output_safety"
 
 RSpec.describe "charts" do
   include Klods::Builders
@@ -31,6 +32,23 @@ RSpec.describe "charts" do
       expect(amounts(html)).to eq(%w[€0 €5 €10 €15 €20])
       expect(words(html)).to eq(["L0: €20"])
       expect(words(column_chart({items: items(BigDecimal("12.50"))}).to_s)).to eq(["L0: 12.5"])
+    end
+
+    it "are never written like 1.0e-05" do
+      html = column_chart({items: items(0.00005)}).to_s
+      expect(amounts(html)).to eq(%w[0 0.00001 0.00002 0.00003 0.00004 0.00005])
+      expect(words(html)).to eq(["L0: 0.00005"])
+      expect(Klods::Chart.write(-1.25e-7)).to eq("-0.000000125")
+      expect(bar_list({items: items(0.00005)}).to_s).to include(">0.00005</span>")
+    end
+
+    it "keep the entities a Rails helper gives, without its tags" do
+      format = ->(n) { "<b>&pound;#{n}</b>".html_safe }
+      html = column_chart({items: [{label: "A & B", value: 1}], format: format}).to_s
+      expect(words(html)).to eq(["A &amp; B: &pound;1"])
+      expect(amounts(html)).to eq(["&pound;0", "&pound;1"])
+      expect(words(column_chart({items: items(1), format: ->(n) { "<b>#{n}" }}).to_s)).to eq(["L0: &lt;b&gt;1"])
+      expect(donut({items: [{label: "A", value: 1, amount: "&pound;1".html_safe}]}).to_s).to include("<title>A: &pound;1 (100%)</title>")
     end
 
     it "can be left out" do

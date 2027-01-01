@@ -113,9 +113,10 @@ module Klods
         # What a slice says when you point at it, with its share, unless the
         # amount is one already
         def title(item, share)
-          amount = (item["amount"].nil? ? Chart.plain(item["value"]) : item["amount"]).to_s
-          return "#{item["label"]}: #{amount}" if amount.include?("%")
-          "#{item["label"]}: #{amount} (#{(share < 0.01) ? "<1%" : "#{(share * 100).round}%"})"
+          amount = item["amount"].nil? ? Chart.write(item["value"]) : item["amount"]
+          words = "#{Chart.only_words(item["label"])}: #{Chart.only_words(amount)}"
+          return Core.raw(words) if amount.to_s.include?("%")
+          Core.raw("#{words} (#{(share < 0.01) ? "&lt;1%" : "#{(share * 100).round}%"})")
         end
 
         # The big amount of each stat in something, without its label. What came
@@ -123,8 +124,9 @@ module Klods
         def amounts_in(child)
           case child
           when Array then child.flat_map { |one| amounts_in(one) }
-          when RawHtml
-            child.html.scan(%r{class="klods-stat__value[^"]*">(.*?)</span></div>}m).map { |(html)| text_in(Core.raw(html)) }
+          when RawHtml, String
+            return [] unless child.is_a?(RawHtml) || Core.html?(child)
+            child.to_s.scan(%r{class="klods-stat__value[^"]*">(.*?)</span></div>}m).map { |(html)| text_in(Core.raw(html)) }
           when Node
             return [text_in(child)] if Core.resolve_class(child.attrs["class"]).split.include?("klods-stat__value")
             child.children.flat_map { |one| amounts_in(one) }
@@ -136,9 +138,14 @@ module Klods
           case child
           when Array then child.map { |one| text_in(one) }.join
           when Node then text_in(child.children)
-          when RawHtml then CGI.unescapeHTML(child.html.gsub(/<[^>]*>/, "")).strip
-          else child.to_s
+          when RawHtml then written(child.html)
+          else Core.html?(child) ? written(child) : child.to_s
           end
+        end
+
+        # HTML as it's seen, as near as its length needs: &pound; is one letter
+        def written(html)
+          CGI.unescapeHTML(html.to_str.gsub(/<[^>]*>/, "")).gsub(/&\w+;/, "?").strip
         end
       end
       private_constant :Ring

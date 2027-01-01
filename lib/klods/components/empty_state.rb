@@ -26,10 +26,8 @@ module Klods
         part = lambda do |name, content|
           content.nil? ? nil : Core.el("div", {"class" => "klods-empty-state__#{name}"}, content)
         end
-        if picture.respond_to?(:html_safe?) && picture.html_safe?
-          # HTML from a Rails helper, like image_tag
-          picture = Core.raw(picture)
-        elsif picture.is_a?(String)
+        # Not HTML from a Rails helper, like image_tag
+        if picture.is_a?(String) && !Core.html?(picture)
           picture = Core.el("span", {"class" => "klods-empty-state__emoji", "aria-hidden" => "true"}, picture)
         end
 
