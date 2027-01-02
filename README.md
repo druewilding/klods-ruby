@@ -535,7 +535,7 @@ sparkline({values: [3, 5, 4], label: "Going up"})   # a tiny line, to go beside 
 box({class: chart_color(2)}, "…")              # sets --klods-chart-color, for pieces of your own
 ```
 
-`column_chart` and `line_chart` also take `color:`, `axis: false` (no amounts up the side) and `max:` (room for at least that much), and `line_chart` and `sparkline` take `min:`. Values can be any kind of number, including `BigDecimal`. `format:` gets an Integer when the number is whole, and a Float otherwise. In Rails, it can use helpers like `number_to_currency`.
+Only `series:` with a `label:` are in the list of colors above a chart. `column_chart` and `line_chart` also take `color:`, `axis: false` (no amounts up the side) and `max:` (room for at least that much), and `line_chart` and `sparkline` take `min:`. Values can be any kind of number, including `BigDecimal`. `format:` gets an Integer when the number is whole, and a Float otherwise. In Rails, it can use helpers like `number_to_currency`.
 
 ### Code
 
