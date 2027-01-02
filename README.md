@@ -2,9 +2,17 @@
 
 > Ruby builder API for [klods](https://github.com/druewilding/klods) — same components, same call shapes, same HTML output.
 
-`klods-ruby` lets you use klods in any Ruby project (Rails, Sinatra, plain Ruby) without touching JavaScript. Every builder maps 1-to-1 with its TypeScript counterpart: `camelCase` becomes `snake_case`, everything else stays the same.
+<a href="https://www.druewilding.com/klods/">
+  <img src="https://www.druewilding.com/klods/social.jpg" width="1200" alt="klods: build with bricks, beside a pile of screenshots of sites and apps made with it" />
+</a>
 
-📖 **[klods docs →](https://www.druewilding.com/klods/)**
+`klods-ruby` lets you use klods in any Ruby project (Rails, Sinatra, plain Ruby) without writing any JavaScript. Every builder maps 1-to-1 with its TypeScript counterpart: `camelCase` becomes `snake_case`, everything else stays the same.
+
+🧱 **[See what klods can do →](https://www.druewilding.com/klods/)**
+&nbsp;&nbsp;
+📖 **[Live docs, with Ruby examples →](https://www.druewilding.com/klods/docs/)**
+
+Starting a new Rails app? [rails-server-template](https://github.com/druewilding/rails-server-template) has klods-ruby set up already, with example pages to copy from.
 
 ## Installation
 
@@ -23,8 +31,10 @@ It needs Ruby 3.1 or newer.
 You still need the CSS. Grab it from a CDN:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/klods-css/dist/klods.min.css" />
+<link rel="stylesheet" href="https://unpkg.com/klods-css@2/dist/klods.min.css" />
 ```
+
+`@2` brings in fixes and new features, but not breaking changes.
 
 Or install via npm and serve it yourself:
 
@@ -47,6 +57,21 @@ puts card([
   card_body("Snap blocks together like lego.")
 ])
 ```
+
+Charts are builders like any other, and need no JavaScript:
+
+```ruby
+puts column_chart({
+  label: "Books read each month",
+  items: [
+    {label: "Jan", value: 4, amount: "4 books"},
+    {label: "Feb", value: 2, amount: "2 books"},
+    {label: "Mar", value: 5, amount: "5 books"}
+  ]
+})
+```
+
+There are more kinds under [Charts](#charts).
 
 ### Rails (HAML)
 
@@ -103,7 +128,7 @@ Blocks and the array API are interchangeable — use whichever fits the situatio
 
 ### Rails (ERB)
 
-Add to an initializer or `application.rb` — the Railtie wires everything up automatically:
+The Railtie makes the builders available in every ERB view too, so there's nothing to set up:
 
 ```erb
 <%= page({sidebar: true}, [
@@ -269,16 +294,16 @@ form([
     textarea(id: id)
   },
   field({label: "Plan", error: "Please choose a plan"}) { |id|
-    select(id: id, [
+    select({id: id}, [
       option({value: ""}, "Choose…"),
       option({value: "free"}, "Free"),
       option({value: "pro"}, "Pro")
     ])
   },
   checkbox({label: "I agree to the terms", name: "terms", value: "1"}),
-  radio_group({legend: "Colour"}, [
-    radio({label: "Red", name: "colour", value: "red"}),
-    radio({label: "Blue", name: "colour", value: "blue"})
+  radio_group({legend: "Color"}, [
+    radio({label: "Red", name: "color", value: "red"}),
+    radio({label: "Blue", name: "color", value: "blue"})
   ]),
   switch_input({label: "Enable notifications", name: "notify", note: "Only on weekdays"}),
   button({type: "submit", variant: "primary"}, "Submit")
@@ -364,13 +389,14 @@ Validation errors are read from `object.errors` automatically — no need to pas
 ### Interactive
 
 ```ruby
-# Modal — open/close is wired by client JS
+# Modal — a button, straight after it the dialog that it opens. modal_close closes it again
+modal_trigger({variant: "danger"}, "Delete")
 modal([
   modal_panel([
     modal_header([modal_title("Confirm"), modal_close]),
     modal_body("Are you sure?"),
     # An open modal focuses its first control, usually the ×, unless another has autofocus
-    modal_actions([button({autofocus: true}, "Cancel"), button({variant: "danger"}, "Delete")])
+    modal_actions([modal_dismiss({autofocus: true}, "Cancel"), button({variant: "danger"}, "Delete")])
   ])
 ])
 
@@ -403,7 +429,7 @@ toast_trigger({message: "Changes saved.", toast_variant: "success"}, "Save")
 `copy_button` and `bottom_nav_more` need `klods.js`, a small script that comes with klods-css:
 
 ```html
-<script src="https://unpkg.com/klods-css/dist/klods.js"></script>
+<script src="https://unpkg.com/klods-css@2/dist/klods.js"></script>
 ```
 
 If you use klods-js instead, pass `onclick: nil`, and call its `copyText(button)` or `toggleSidebar(button)` from a script of your own.
@@ -636,13 +662,21 @@ raw("<strong>Pre-escaped HTML</strong>")
 
 ## Themes
 
-Apply a theme with a `data-theme` attribute on any ancestor element:
+Without a theme, klods follows the visitor's own light or dark setting. To choose one, put `data-theme` on any ancestor element:
 
 ```html
-<html data-theme="dark">
+<html data-theme="light">
+<div data-theme="dark">...</div>
 <div data-theme="playful">...</div>
 <div data-theme="brutalist">...</div>
 ```
+
+## Made with klods-ruby
+
+- [Tuppence](https://tuppence.druewilding.com/) — a money tracker for your phone and computer
+- [rails-server-template](https://github.com/druewilding/rails-server-template) — a starter for new Rails apps
+
+There are more sites and apps made with klods [on its landing page](https://www.druewilding.com/klods/#used-in).
 
 ## Development
 
