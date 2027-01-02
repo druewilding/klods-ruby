@@ -187,7 +187,7 @@ module Klods
       amount = item["amount"]
       amount = if amount.nil?
         values_of(item["value"]).each_with_index.filter_map { |one, i|
-          [series&.dig(i, "label"), format.call(plain(one))].compact.map { |words| only_words(words) }.join(" ") if number?(one)
+          [series&.dig(i, "label"), format.call(plain(one))].map { |words| only_words(words) }.reject(&:empty?).join(" ") if number?(one)
         }.join(", ")
       else
         only_words(amount)
@@ -222,10 +222,14 @@ module Klods
           words: words_for(item, series, format), shapes: shapes.call(item, i))
       end
 
+      # Only for those that say what they are
+      legend = (series || []).each_with_index.filter_map do |one, i|
+        next if Core.empty?(one["label"])
+        Core.el("li", [Core.el("svg", {"class" => "klods-chart__key", "aria-hidden" => "true"}, swatch.call(i)), one["label"]])
+      end
+
       Core.el("div", props.merge("class" => Core.merge_classes(base, extra_class)), [
-        series && Core.el("ul", {"class" => "klods-chart__legend"}, series.each_with_index.map { |one, i|
-          Core.el("li", [Core.el("svg", {"class" => "klods-chart__key", "aria-hidden" => "true"}, swatch.call(i)), one["label"]])
-        }),
+        legend.any? ? Core.el("ul", {"class" => "klods-chart__legend"}, legend) : nil,
         axis ? frame_axis(ticks, scale, format) : nil,
         Core.el("div", {"class" => "klods-chart__plot"}, [
           Core.el("svg", {

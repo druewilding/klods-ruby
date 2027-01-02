@@ -86,6 +86,23 @@ RSpec.describe "charts" do
       expect(html).to include('<ul class="klods-chart__legend"><li><svg class="klods-chart__key"')
     end
 
+    it "only has a legend for series with a label" do
+      legends = lambda do |series|
+        %i[column_chart line_chart].map do |chart|
+          html = public_send(chart, {series: series, items: [{label: "May", value: [4, 2]}]}).to_s
+          [html[%r{<ul class="klods-chart__legend">.*?</ul>}], words(html).first]
+        end
+      end
+      [[], [{color: 2}, {color: "rest"}], [{label: ""}, {}]].each do |series|
+        expect(legends.call(series)).to all eq([nil, "May: 4, 2"])
+      end
+      legends.call([{}, {label: "Out", color: "rest"}]).each do |list, said|
+        expect(list.scan("<li>").length).to eq(1)
+        expect(list).to include("klods-chart-color-rest", "Out</li>")
+        expect(said).to eq("May: 4, Out 2")
+      end
+    end
+
     it "can have links, one that's shown, notes and colors" do
       html = column_chart({label: "Spending", id: "c", items: [
         {label: "Jan", name: "January", note: 2026, value: 3, amount: "€3", href: "/jan", current: true, "data-id": 1},
