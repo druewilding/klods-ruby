@@ -288,7 +288,10 @@ form([
 
 ```ruby
 switch_button({label: "Weekly email", name: "weekly", value: "0", checked: true})
+switch_button({label: "Weekly email", name: "weekly", value: !weekly, checked: weekly})
 ```
+
+Buttons, options, checkboxes, radio buttons and hidden inputs send a `value` of `true` or `false` as those words.
 
 `optgroup` makes groups in a `select`: `optgroup({label: "Nordic"}, [option("Denmark"), option("Norway")])`.
 

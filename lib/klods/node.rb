@@ -11,6 +11,9 @@ module Klods
 
     VOID_TAGS = %w[area base br col embed hr img input link meta source track wbr].freeze
 
+    # Inputs that send the value they're given, rather than one that's typed
+    FIXED_INPUTS = %w[button checkbox hidden radio submit].freeze
+
     def initialize(tag, attrs = {}, children = nil)
       @tag = tag.to_s
       @attrs = normalize_attrs(attrs)
@@ -21,6 +24,7 @@ module Klods
       parts = ["<#{@tag}"]
 
       @attrs.each do |name, value|
+        value = value.to_s if name == "value" && [true, false].include?(value) && fixed_value?
         next if value.nil? || value == false
 
         if name == "class"
@@ -49,6 +53,12 @@ module Klods
     alias_method :to_str, :to_s
 
     private
+
+    # Whether its value is what a form sends. Then true and false are values like
+    # any other, and not whether to have the attribute.
+    def fixed_value?
+      %w[button option].include?(@tag) || (@tag == "input" && FIXED_INPUTS.include?(@attrs["type"].to_s))
+    end
 
     def normalize_attrs(attrs)
       return {} if attrs.nil?
