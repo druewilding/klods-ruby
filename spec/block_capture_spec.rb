@@ -1,4 +1,5 @@
 require "spec_helper"
+require "action_view"
 
 # Simulates ActionView's capture helper, which creates a temporary output
 # buffer, calls the block, and returns what was written (or the block's return
@@ -88,5 +89,57 @@ RSpec.describe "block capture" do
     expect(result.to_s).to include('class="klods-nav__list"')
     expect(result.to_s).to include("klods-nav__link--active")
     expect(result.to_s).to include("Home")
+  end
+end
+
+# With Rails' own capture, which only keeps what a block returns if it's a string
+RSpec.describe "block capture in a Rails view" do
+  let(:view) do
+    Class.new do
+      include ActionView::Helpers::CaptureHelper
+      include Klods::Builders
+
+      attr_accessor :output_buffer
+    end.new.tap { |view| view.output_buffer = ActionView::OutputBuffer.new }
+  end
+
+  def write(html) = view.output_buffer.safe_concat(html)
+
+  it "keeps a klods piece that a block only returns" do
+    expect(view.td { view.numeric("5") }.to_s).to eq(view.td(view.numeric("5")).to_s)
+    expect(view.p { view.raw("<b>Hi</b>") }.to_s).to eq("<p><b>Hi</b></p>")
+  end
+
+  it "keeps blocks inside each other" do
+    html = view.card { view.card_body { view.p { view.strong("Hi") } } }.to_s
+    expect(html).to eq(view.card(view.card_body(view.p(view.strong("Hi")))).to_s)
+  end
+
+  it "keeps an array with klods pieces, and escapes its text" do
+    expect(view.p { ["Fish & ", [view.strong("chips"), nil]] }.to_s).to eq("<p>Fish &amp; <strong>chips</strong></p>")
+  end
+
+  it "keeps a string, escaped unless Rails knows it's safe" do
+    expect(view.p { "a < b" }.to_s).to eq("<p>a &lt; b</p>")
+    expect(view.p { "<b>Hi</b>".html_safe }.to_s).to eq("<p><b>Hi</b></p>")
+  end
+
+  it "only uses what was written, if anything was" do
+    html = view.p do
+      write("<b>written</b>")
+      view.strong("returned")
+    end
+    expect(html.to_s).to eq("<p><b>written</b></p>")
+  end
+
+  it "leaves out anything else a block returns" do
+    [nil, true, 5, [], [1, 2], %w[a b], [view.strong("Hi"), Object.new]].each do |returned|
+      expect(view.p { returned }.to_s).to eq("<p></p>")
+    end
+  end
+
+  it "lets builders look inside what a block returned" do
+    html = view.toolbar({label: "Format"}) { [view.toolbar_button({label: "Bold"}), view.toolbar_button({label: "Italic"})] }.to_s
+    expect(html).to eq(view.toolbar({label: "Format"}, [view.toolbar_button({label: "Bold"}), view.toolbar_button({label: "Italic"})]).to_s)
   end
 end

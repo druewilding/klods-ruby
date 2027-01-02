@@ -57,6 +57,15 @@ module Klods
       end
     end
 
+    # Whether it's a klods piece, or an array with at least one and otherwise only
+    # text. So not what other code happens to return, such as the records that
+    # each gives back.
+    def pieces?(child)
+      return child.is_a?(Node) || child.is_a?(RawHtml) unless child.is_a?(Array)
+      all = child.flatten.compact
+      all.any? { |one| pieces?(one) } && all.all? { |one| pieces?(one) || one.is_a?(String) }
+    end
+
     # What active: adds to a link besides its class, so that screen readers say
     # it's the current one: "location" for a section of the page, and "page"
     # for anything else. An aria-current of your own wins.

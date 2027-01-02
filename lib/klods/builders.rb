@@ -58,14 +58,18 @@ module Klods
 
     private
 
-    # Captures the rendered output of a HAML/ERB block and returns it as a
-    # single-element children array containing raw HTML. Relies on ActionView's
-    # `capture` helper — returns nil outside a Rails view context so the caller
-    # falls back to its regular children argument.
+    # What a HAML/ERB block puts inside a builder, as an array of children: the
+    # HTML it wrote or, if it wrote nothing, the klods pieces it returned, as in
+    # td { numeric("5") }. Relies on ActionView's `capture` helper, which loses
+    # anything returned that isn't a string. Gives nil outside a Rails view, so
+    # the caller falls back to its regular children argument.
     def klods_capture(&block)
       return nil unless block
       return nil unless respond_to?(:capture)
-      [Core.raw(capture(&block).to_s)]
+      returned = nil
+      html = capture { returned = block.call }.to_s
+      return [returned].flatten if html.empty? && Core.pieces?(returned)
+      [Core.raw(html)]
     end
   end
 end
