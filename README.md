@@ -708,4 +708,4 @@ Two secrets are needed in the repo settings:
 
 ## License
 
-MIT
+[MIT](LICENSE) © Drue Wilding
