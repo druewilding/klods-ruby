@@ -12,6 +12,12 @@ RSpec.describe "switches" do
     expect(switch_button({label: "Weekly email"}).to_s).to include('aria-checked="false"')
   end
 
+  it "sends false when that's what pressing it changes the setting to" do
+    expect(switch_button({label: "A", name: "a", value: false, checked: true}).to_s).to include('name="a" value="false"')
+    expect(switch_button({label: "A", name: "a", value: true}).to_s).to include('name="a" value="true"')
+    expect(switch_input({label: "A", name: "a", value: false}).to_s).to include('name="a" value="false"')
+  end
+
   it "describes a switch with its note, rather than making it part of its name" do
     words = '<span class="klods-switch__track"></span><span class="klods-switch__label">' \
       '<span id="klods-switch-weekly-email-label">Weekly email</span>' \

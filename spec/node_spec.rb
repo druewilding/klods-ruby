@@ -25,6 +25,22 @@ RSpec.describe Klods::Node do
     expect(el("input", {type: "checkbox", checked: true}).to_s).to eq('<input type="checkbox" checked />')
   end
 
+  it "writes a value of true or false in full where a form sends it" do
+    [true, false].each do |value|
+      expect(el("button", {value: value}).to_s).to eq(%(<button value="#{value}"></button>))
+      expect(el("option", {value: value}).to_s).to eq(%(<option value="#{value}"></option>))
+      %w[button checkbox hidden radio submit].each do |type|
+        expect(el("input", {value: value, type: type}).to_s).to eq(%(<input value="#{value}" type="#{type}" />))
+      end
+    end
+    expect(el("button", {value: nil}).to_s).to eq("<button></button>")
+  end
+
+  it "omits a value of false where someone types it" do
+    expect(el("input", {type: "text", value: false}).to_s).to eq('<input type="text" />')
+    expect(el("input", {value: false}).to_s).to eq("<input />")
+  end
+
   it "passes RawHtml through unescaped" do
     expect(el("div", Klods::Core.raw("<b>raw</b>")).to_s).to eq("<div><b>raw</b></div>")
   end

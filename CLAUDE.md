@@ -10,7 +10,7 @@ The golden rule of klods: **CSS + JS + docs must all stay in sync.** If you add 
 
 ### Core types
 
-- **`Klods::Node`** (`lib/klods/node.rb`) — the only output type. Has `tag`, `attrs` (String-keyed hash), `children` (Array). Serialises to HTML via `to_s`. Void tags (br, img, input, etc.) never have children. Non-string children are HTML-escaped; `RawHtml` children are emitted verbatim.
+- **`Klods::Node`** (`lib/klods/node.rb`) — the only output type. Has `tag`, `attrs` (String-keyed hash), `children` (Array). Serialises to HTML via `to_s`. Void tags (br, img, input, etc.) never have children. Attributes that are `false` or `nil` are left out, and `true` is written without a value, except for a `value` that a form sends (buttons, options, checkboxes, radios and hidden inputs), where `true` and `false` are written as words. klods-js doesn't do that, as a `value` is a string there. Non-string children are HTML-escaped; `RawHtml` children are emitted verbatim.
 - **`Klods::RawHtml`** (`lib/klods/node.rb`) — wraps a pre-escaped HTML string so it bypasses child escaping. Created via `Core.raw(str)`.
 
 ### Core utilities (`lib/klods/core.rb`)
