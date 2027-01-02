@@ -33,6 +33,15 @@ RSpec.describe "list + list_item" do
     )
   end
 
+  it "puts other attributes on the link, when there is one" do
+    props = {id: "wool", class: "x", data: {turbo_frame: "_top"}}
+    expect(list_item(props.merge(href: "/wool"), "Wool").to_s).to eq(
+      '<li class="klods-list__item klods-list__item--link x">' \
+      '<a href="/wool" class="klods-list__link" id="wool" data-turbo-frame="_top">Wool</a></li>'
+    )
+    expect(list_item(props, "Wool").to_s).to eq('<li id="wool" data-turbo-frame="_top" class="klods-list__item x">Wool</li>')
+  end
+
   it "renders list_item with lead slot" do
     node = list_item({lead: badge("!")}, "Content")
     html = node.to_s

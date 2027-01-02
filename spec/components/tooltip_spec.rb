@@ -30,6 +30,27 @@ RSpec.describe "tooltip" do
     expect(html).to include(%(aria-describedby="#{tip_id}"))
   end
 
+  it "describes the control itself, which the keyboard can reach already" do
+    html = tooltip({tip: "Info"}, button({"aria-describedby": "help"}, "Save")).to_s
+    expect(html).to start_with('<span class="klods-tooltip" onmouseenter=')
+    expect(html).to include('<button type="button" aria-describedby="help klods-tip-1" class="klods-button">Save</button>')
+    expect(html.scan("aria-describedby").length).to eq(1)
+    expect(html).not_to include("tabindex")
+  end
+
+  it "lets the keyboard reach anything else" do
+    ["?", span("?"), Klods::Core.raw("<b>?</b>"), [strong("a"), "<button>"]].each do |text|
+      expect(tooltip({tip: "Info"}, text).to_s).to match(/\A<span class="klods-tooltip" aria-describedby="klods-tip-\d+" tabindex="0"/)
+    end
+    expect(tooltip({tip: "Info", tabindex: "-1"}, "?").to_s).to include('tabindex="-1"')
+  end
+
+  it "doesn't add a second stop for a control further in, or in HTML" do
+    [span(button("Save")), ["Or ", button("Save")], Klods::Core.raw('<a href="/">Home</a>')].each do |inside|
+      expect(tooltip({tip: "Info"}, inside).to_s).not_to include("tabindex")
+    end
+  end
+
   it "generates unique ids across multiple tooltips" do
     t1 = tooltip({tip: "A"}, span("1"))
     t2 = tooltip({tip: "B"}, span("2"))

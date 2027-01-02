@@ -7,5 +7,6 @@ require_relative "klods/utilities"
 require_relative "klods/icons"
 require_relative "klods/components"
 require_relative "klods/builders"
+require_relative "klods/rails_forms"
 require_relative "klods/rails_safety"
 require_relative "klods/railtie" if defined?(Rails)

@@ -193,6 +193,36 @@ RSpec.describe Klods::FormBuilder do
     end
   end
 
+  describe "required:" do
+    it "asks for an answer in every kind of field" do
+      [builder.klods_field(:name, required: true), builder.klods_textarea(:bio, required: true), builder.klods_select(:role, ["a"], required: true)].each do |html|
+        expect(html).to include("klods-label--required")
+        expect(html.scan('required="required"').length).to eq(1)
+      end
+      expect(builder.klods_field(:name)).not_to include("required")
+      expect(builder.klods_select(:role, ["a"], :required => true, "required" => true).scan('required="required"').length).to eq(1)
+    end
+  end
+
+  describe "#klods_select with groups" do
+    it "makes a group of a choice with a list" do
+      record.role = "odense"
+      html = builder.klods_select(:role, [["None", ""], ["Denmark", [["Aarhus", "aarhus"], ["Odense", "odense"]]], ["Norway", %w[Oslo], {disabled: true}]])
+      expect(html).to include("<option value=\"\">None</option>\n<optgroup label=\"Denmark\"><option value=\"aarhus\">Aarhus</option>")
+      expect(html).to include('<option selected="selected" value="odense">Odense</option></optgroup>')
+      expect(html).to include('<optgroup label="Norway" disabled="disabled"><option value="Oslo">Oslo</option></optgroup>')
+    end
+
+    it "takes a hash of groups" do
+      expect(builder.klods_select(:role, {"Denmark" => %w[Aarhus]})).to include('<optgroup label="Denmark"><option value="Aarhus">')
+    end
+
+    it "takes attributes and ready-made options as before" do
+      expect(builder.klods_select(:role, [["A", "a", {disabled: true}]])).to include('<option disabled="disabled" value="a">A</option>')
+      expect(builder.klods_select(:role, "<option>Made</option>".html_safe)).to include("<option>Made</option>")
+    end
+  end
+
   describe "#klods_submit" do
     it "renders a submit input with primary klods button classes" do
       html = builder.klods_submit("Save")

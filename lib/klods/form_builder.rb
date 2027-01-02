@@ -8,7 +8,7 @@ module Klods
     # = f.klods_field :name, label: "Name", help: "Your display name"
     def klods_field(method, label: nil, type: :text, help: nil, required: false, **options)
       render_klods_wrapper(method, label: label, help: help, required: required) do |aria|
-        send(input_helper_for(type), method, class: "klods-input", **aria, **options)
+        send(input_helper_for(type), method, class: "klods-input", **aria, **required_attrs(required, options))
       end
     end
 
@@ -17,17 +17,19 @@ module Klods
     # = f.klods_textarea :bio, label: "Bio", help: "Tell us about yourself"
     def klods_textarea(method, label: nil, help: nil, required: false, **options)
       render_klods_wrapper(method, label: label, help: help, required: required) do |aria|
-        render_textarea_input(method, class: "klods-textarea", **aria, **options)
+        render_textarea_input(method, class: "klods-textarea", **aria, **required_attrs(required, options))
       end
     end
 
     # Renders a klods select field with wrapper, label, and error/help wiring.
-    # choices is an array of ["Label", value] pairs (or plain values).
+    # choices is an array of ["Label", value] pairs (or plain values). One with a
+    # list instead of a value is a group, and can be beside others that aren't.
     #
     # = f.klods_select :role, [["Admin", "admin"], ["User", "user"]], label: "Role"
+    # = f.klods_select :city, [["None", ""], ["Denmark", ["Aarhus", "Odense"]]], label: "City"
     def klods_select(method, choices = [], label: nil, help: nil, required: false, **options)
       render_klods_wrapper(method, label: label, help: help, required: required) do |aria|
-        select_el = render_select_input(method, choices, class: "klods-select", **aria, **options)
+        select_el = render_select_input(method, choices, class: "klods-select", **aria, **required_attrs(required, options))
         @template.content_tag(:div, select_el, class: "klods-select-wrapper")
       end
     end
@@ -68,6 +70,12 @@ module Klods
       end
     end
 
+    # With required:, the browser asks for an answer before it sends the form
+    def required_attrs(required, options)
+      options = options.transform_keys(&:to_sym)
+      required ? {required: true}.merge(options) : options
+    end
+
     def input_helper_for(type)
       {
         email: :email_field,
@@ -94,8 +102,23 @@ module Klods
     def render_select_input(method, choices, **options)
       name = @object_name.present? ? "#{@object_name}[#{method}]" : method.to_s
       selected = object&.public_send(method)
-      options_html = @template.options_for_select(choices, selected)
+      options_html = render_choices(choices, selected)
       @template.content_tag(:select, options_html, name: name, id: field_id(method), **options)
+    end
+
+    # One at a time when there are groups, as Rails takes either all or none
+    def render_choices(choices, selected)
+      group = ->(choice) { choice.is_a?(Array) && choice[1].is_a?(Array) }
+      one_by_one = choices.is_a?(String) ? [] : choices.to_a
+      return @template.options_for_select(choices, selected) unless one_by_one.any?(&group)
+
+      @template.safe_join(one_by_one.map { |choice|
+        if group.call(choice)
+          @template.grouped_options_for_select([choice], selected)
+        else
+          @template.options_for_select([choice], selected)
+        end
+      }, "\n")
     end
   end
 end

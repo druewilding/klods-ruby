@@ -23,6 +23,16 @@ RSpec.describe "alert" do
     expect(alert({role: "status"}, "ok").to_s).to include('role="status"')
   end
 
+  it "is also alert_box, as Rails has an alert of its own" do
+    expect(alert_box({variant: "info"}, "FYI").to_s).to eq(alert({variant: "info"}, "FYI").to_s)
+    view = Class.new do
+      include Klods::Builders
+
+      def alert = "a flash message"
+    end.new
+    expect(view.alert_box("Hi").to_s).to eq('<div role="alert" class="klods-alert">Hi</div>')
+  end
+
   it "renders all variant classes" do
     %w[info success warning danger].each do |v|
       expect(alert({variant: v}).to_s).to include("klods-alert--#{v}")

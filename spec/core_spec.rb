@@ -46,6 +46,15 @@ RSpec.describe Klods::Core do
     it "collapses multiple non-alphanumeric chars to one hyphen" do
       expect(described_class.slug_id("x", "hello   world!")).to eq("x-hello-world")
     end
+
+    it "keeps the letters of every language" do
+      ids = %w[Ærø Årø Ørø Café Имя नाम 名前].map { |label| described_class.slug_id("x", label) }
+      expect(ids).to eq(%w[x-ærø x-årø x-ørø x-café x-имя x-नाम x-名前])
+    end
+
+    it "is the same code as in klods-js when there are no letters or numbers" do
+      expect(["🌱", "!", ""].map { |label| described_class.slug_id("x", label) }).to eq(%w[x-4lz5e x-3t1i x-45h])
+    end
   end
 
   describe ".raw" do
