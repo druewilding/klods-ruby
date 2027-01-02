@@ -4,7 +4,13 @@ module Klods
       # Tags the keyboard can reach by itself
       FOCUSABLE_TAGS = %w[a button input select textarea summary].freeze
 
-      private_constant :FOCUSABLE_TAGS
+      # These mirror showTooltip and hideTooltip in klods-js. _kh (klods hide) is
+      # stored on the tip to cancel pending hides.
+      SHOW = Handler.define("show-tooltip", "var t=this.querySelector('[role=tooltip]');if(t){clearTimeout(t._kh);t.setAttribute('data-open','')}")
+      HIDE = Handler.define("hide-tooltip", "var t=this.querySelector('[role=tooltip]');if(t){t._kh=setTimeout(()=>t.removeAttribute('data-open'),80)}")
+      HIDE_WHEN_LEFT = Handler.define("hide-tooltip-when-left", "if(!this.contains(event.relatedTarget)){var t=this.querySelector('[role=tooltip]');if(t)t.removeAttribute('data-open')}")
+
+      private_constant :FOCUSABLE_TAGS, :SHOW, :HIDE, :HIDE_WHEN_LEFT
 
       # A tip for whatever it's around, on hover and with the keyboard. Around
       # plain text, the wrapper can be reached with Tab.
@@ -21,11 +27,6 @@ module Klods
           tip
         )
 
-        # Inline JS mirrors showTooltip/hideTooltip from klods-js.
-        # _kh (klods hide) is stored on the tip element to cancel pending hides.
-        show_js = "var t=this.querySelector('[role=tooltip]');if(t){clearTimeout(t._kh);t.setAttribute('data-open','')}"
-        hide_js = "var t=this.querySelector('[role=tooltip]');if(t){t._kh=setTimeout(()=>t.removeAttribute('data-open'),80)}"
-
         # The description belongs on what gets the focus. That's the control, if
         # it's a klods piece. In HTML from elsewhere it can't be added, so there
         # it stays on the wrapper.
@@ -41,10 +42,10 @@ module Klods
           "class" => cls.empty? ? nil : cls,
           "aria-describedby" => described ? nil : id,
           "tabindex" => props.fetch("tabindex") { reachable ? nil : "0" },
-          "onmouseenter" => show_js,
-          "onmouseleave" => hide_js,
-          "onfocusin" => show_js,
-          "onfocusout" => "if(!this.contains(event.relatedTarget)){var t=this.querySelector('[role=tooltip]');if(t)t.removeAttribute('data-open')}"
+          "onmouseenter" => SHOW,
+          "onmouseleave" => HIDE,
+          "onfocusin" => SHOW,
+          "onfocusout" => HIDE_WHEN_LEFT
         ).compact
 
         Core.el("span", attrs, [children, tip_node])

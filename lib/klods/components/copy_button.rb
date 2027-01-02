@@ -13,10 +13,11 @@ module Klods
     #
     # The copying is done by klods.js, which comes with klods-css, so the page
     # needs that script. An onclick of your own runs first. With onclick: nil
-    # it has none, for pages that don't allow inline JS: call klods-js's
-    # copyText(button) from a script of your own instead.
+    # it does nothing by itself: call klods-js's copyText(button) from a script
+    # of your own instead.
     module CopyButton
-      COPY_JS = "klods.copyText(this)"
+      COPY = Handler.define("copy-text", "klods.copyText(this)")
+      private_constant :COPY
 
       def copy_button(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
@@ -31,9 +32,9 @@ module Klods
         onclick = if props.key?("onclick")
           theirs = props.delete("onclick")
           # In a function, so that a return in it doesn't skip the copying
-          theirs ? "(function(event){#{theirs}}).call(this,event);#{COPY_JS}" : nil
+          theirs ? COPY.beside(theirs, inline: "(function(event){#{theirs}}).call(this,event);#{COPY}") : nil
         else
-          COPY_JS
+          COPY
         end
 
         attrs = (icon_only ? {"aria-label" => "Copy"} : {}).merge(props).merge(

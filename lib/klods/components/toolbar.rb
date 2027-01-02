@@ -17,7 +17,8 @@ module Klods
     module Toolbar
       # The keys, as klods-js's toolbar does them. Moving also makes the button
       # it moves to the toolbar's one stop for Tab.
-      TOOLBAR_KEYS_JS =
+      KEYS = Handler.define(
+        "toolbar-keys",
         "var b=getComputedStyle(this).direction==='rtl'?'ArrowRight':'ArrowLeft'," \
         "f=b==='ArrowLeft'?'ArrowRight':'ArrowLeft'," \
         "s=[...this.querySelectorAll('button:not(:disabled)')]," \
@@ -29,6 +30,8 @@ module Klods
         "var t=s[(n+s.length)%s.length];" \
         "this.querySelectorAll('button').forEach(x=>x.tabIndex=x===t?0:-1);" \
         "t.focus()"
+      )
+      private_constant :KEYS
 
       # With children passed as arguments, only the first button that can be
       # used starts as a stop for Tab. Block children are already HTML, so
@@ -45,7 +48,7 @@ module Klods
         buttons.each { |node| node.attrs["tabindex"] = -1 unless node.equal?(first) }
 
         attrs = {"role" => "toolbar"}.merge(props).merge(
-          "onkeydown" => theirs ? "#{theirs};#{TOOLBAR_KEYS_JS}" : TOOLBAR_KEYS_JS,
+          "onkeydown" => theirs ? KEYS.beside(theirs, inline: "#{theirs};#{KEYS}") : KEYS,
           "class" => Core.class_names("klods-toolbar", Core.resolve_class(extra_class))
         )
         Core.el("div", attrs, children)

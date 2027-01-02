@@ -1,4 +1,5 @@
 require_relative "klods/version"
+require_relative "klods/handler"
 require_relative "klods/node"
 require_relative "klods/core"
 require_relative "klods/html"
