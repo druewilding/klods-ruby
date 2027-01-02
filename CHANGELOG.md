@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.13.0...klods-ruby/v2.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* With an href, list_item now puts attributes such as id and data on the link instead of the <li>. Only the class stays on the <li>. Ids made from labels with letters outside a-z are different too, such as klods-field-café instead of klods-field-caf.
+
+### Features
+
+* Let everything work without inline JavaScript ([#48](https://github.com/druewilding/klods-ruby/issues/48)) ([8293fc3](https://github.com/druewilding/klods-ruby/commit/8293fc3a5fdc724da8670e0215bc7025dfcba685))
+
+
+### Bug Fixes
+
+* Keep what a one-line block returns in Rails views ([#44](https://github.com/druewilding/klods-ruby/issues/44)) ([408f932](https://github.com/druewilding/klods-ruby/commit/408f9322bbed81972246838a8dd391b93d477d84))
+* Leave out a chart's legend when no series has a label ([#46](https://github.com/druewilding/klods-ruby/issues/46)) ([4e19ddc](https://github.com/druewilding/klods-ruby/commit/4e19ddce935f088081d33a2a1543c93af166e49f))
+* Make list item links, forms, alerts, raw and tooltips work properly in Rails ([#47](https://github.com/druewilding/klods-ruby/issues/47)) ([06345f1](https://github.com/druewilding/klods-ruby/commit/06345f12682af19c086be8a548e8454fe48975bd))
+* Send a value of true or false from buttons, options and checkboxes ([#45](https://github.com/druewilding/klods-ruby/issues/45)) ([1244b3a](https://github.com/druewilding/klods-ruby/commit/1244b3a4d0b67822edc1471ff862d544442d282e))
+
 ## [1.13.0](https://github.com/druewilding/klods-ruby/compare/klods-ruby/v1.12.0...klods-ruby/v1.13.0) (2027-01-01)
 
 
