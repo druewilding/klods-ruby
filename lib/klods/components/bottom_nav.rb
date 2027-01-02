@@ -10,7 +10,8 @@ module Klods
     #     bottom_nav_more
     #   ])
     module BottomNav
-      SIDEBAR_JS = "klods.toggleSidebar(this)"
+      TOGGLE_SIDEBAR = Handler.define("toggle-sidebar", "klods.toggleSidebar(this)")
+      private_constant :TOGGLE_SIDEBAR
 
       def bottom_nav(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
@@ -46,9 +47,8 @@ module Klods
       # the label with the same word.
       #
       # The opening is done by klods.js, which comes with klods-css, so the page
-      # needs that script. With onclick: nil it has none, for pages that don't
-      # allow inline JS: call klods-js's toggleSidebar(button) from a script of
-      # your own instead. Either keeps its aria-expanded up to date.
+      # needs that script. With onclick: nil it does nothing by itself: call
+      # klods-js's toggleSidebar(button) from a script of your own instead. Either keeps its aria-expanded up to date.
       def bottom_nav_more(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
         children = klods_capture(&block) if block
@@ -60,7 +60,7 @@ module Klods
             # The page itself is in the sidebar, so this is only the way to it
             "aria-current" => props["active"] ? "true" : nil,
             "aria-expanded" => props["onclick"] ? nil : "false",
-            "onclick" => SIDEBAR_JS
+            "onclick" => TOGGLE_SIDEBAR
           }.merge(props),
           children || "More"
         )

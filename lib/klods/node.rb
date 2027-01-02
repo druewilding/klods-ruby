@@ -23,7 +23,8 @@ module Klods
     def to_s
       parts = ["<#{@tag}"]
 
-      @attrs.each do |name, value|
+      attrs = @attrs.flat_map { |name, value| value.is_a?(Handler) ? value.attributes(name).to_a : [[name, value]] }
+      attrs.each do |name, value|
         value = value.to_s if name == "value" && [true, false].include?(value) && fixed_value?
         next if value.nil? || value == false
 

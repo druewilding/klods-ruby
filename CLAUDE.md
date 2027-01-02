@@ -18,6 +18,7 @@ The golden rule of klods: **CSS + JS + docs must all stay in sync.** If you add 
 - **`Core.normalize_args(a, b)`** — the universal arg splitter. If `a` is a Hash or nil → `[props, b]`. Otherwise → `[{}, a]`. All builder methods call this first.
 - **`Core.build(...)`** — BEM factory. Takes `tag:`, `base:` CSS class, `modifiers:` hash, `props:`, `children:`. Modifiers are either a string (added when prop is truthy) or a lambda `(v) { class_or_nil }`. Everything not matched by a modifier is passed through as an HTML attribute.
 - **`Core.el(tag, a, b)`** — thin wrapper for plain HTML elements with no BEM class. Uses `normalize_args`.
+- **`Klods::Handler`** (`lib/klods/handler.rb`) — the JavaScript that a builder has in its `onclick` and so on. Define each one beside its builder, with `Handler.define(name, js)`, and never write a handler as a plain string: `Node` writes it inline, or as `data-klods-click="name"` with `Klods.inline_js = false`, for strict content security policies. `lib/klods/javascript/klods-ruby.js` has them all, so run `ruby -Ilib -rklods -e Klods::Handler.write_script` after changing one. A spec checks that it's up to date.
 - **`Core.raw(str)`** — creates a `RawHtml` node. Use for pre-rendered HTML you don't want escaped.
 - **`Core.slug_id(prefix, text)`** — generates a stable CSS-friendly `id` from a prefix and text string. Used by `field` and `tabs` for auto-generated ids.
 
@@ -28,6 +29,8 @@ lib/klods/
   builders.rb        # Aggregates all modules; defines klods_capture (private)
   core.rb            # Core utilities
   node.rb            # Node + RawHtml
+  handler.rb         # Handler: the builders' JavaScript, inline or in the script
+  javascript/        # klods-ruby.js, made by Handler.write_script
   html.rb            # Raw HTML tag shortcuts (p, div, h1–h6, a, span, ...)
   layout.rb          # page, header, sidebar, content, footer, stack, cluster, ...
   utilities.rb       # push, fill, numeric
@@ -76,12 +79,12 @@ end
 - **`breadcrumbs(crumbs, attrs)`** — positional signature; no block.
 - **`toast_trigger`**, **`clear_toasts_trigger`** — fixed widget structure; no block needed.
 - **`modal_close`** — leaf button; no children concept.
-- **`toolbar(a, b, &block)`** — introspects its children as `Node` objects to find the buttons, and gives all but the first usable one `tabindex="-1"`, as klods-js does. With a block that writes its output the children are raw HTML, so every button stays a Tab stop until the arrow keys are used. Its arrow keys are an inline `onkeydown` (klods-js adds them in JS), the only difference from klods-js's HTML.
+- **`toolbar(a, b, &block)`** — introspects its children as `Node` objects to find the buttons, and gives all but the first usable one `tabindex="-1"`, as klods-js does. With a block that writes its output the children are raw HTML, so every button stays a Tab stop until the arrow keys are used. Its arrow keys are a handler, `onkeydown` (klods-js adds them in JS), the only difference from klods-js's HTML.
 - **`toolbar_button(props)`** — leaf; takes `icon`, `label`, `count` and `count_label`. It raises for `menu:`, which needs klods-js (`showMenu`).
 - **`bar`**, **`bar_list`**, **`chart_list`**, **`column_chart`**, **`line_chart`**, **`sparkline`** — one props hash, with the data in `items:` (or `values:`); no children.
 - **`donut(props, children, &block)`** — looks for a long amount in a `stat` among its children, to write it smaller. With a block that writes its output it finds it in the HTML instead.
-- **`copy_button`**, **`bottom_nav_more`** — klods-js wires these in JS. Here they have an inline `onclick` that calls `klods.js`, which comes with klods-css. `onclick: nil` leaves it out.
-- **`toast_trigger`** — its inline `onclick` is a copy of klods-js's `showToast`, so change them together.
+- **`copy_button`**, **`bottom_nav_more`** — klods-js wires these in JS. Here they have a handler that calls `klods.js`, which comes with klods-css. `onclick: nil` leaves it out.
+- **`toast_trigger`** — its handler is a copy of klods-js's `showToast`, so change them together.
 - **`typing_dots(props)`**, **`switch_button(props)`** — no children.
 - **`spinner(props)`**, **`menu_separator(props)`** — leaf elements; no children.
 - **`input`**, **`checkbox`**, **`radio`**, **`radio_group`**, **`switch_input`**, **`segmented`** — form leaf elements.
@@ -90,10 +93,11 @@ end
 
 ### Rails integration
 
-The Railtie does three things at boot:
+The Railtie does four things at boot:
 1. `include Klods::Builders` into `ActionView::Base` — all builders are available in every view and helper.
 2. `include Klods::RailsForms` — `select`, `checkbox` and `textarea` hide Rails helpers that its form builders call, so this hands those calls back to Rails.
 3. `prepend(Klods::RailsSafety)` on `Klods::Node` and `Klods::RawHtml` — `to_s` returns an `html_safe` string so HAML and ERB never double-escape the output.
+4. Adds `lib/klods/javascript` to the asset paths, so that apps can use `klods-ruby.js`.
 
 ### Why `klods_capture` works in HAML
 

@@ -77,7 +77,11 @@ module Klods
         wait()
         }
       JS
-      private_constant :SHOW_TOAST_JS
+      SHOW = Handler.define("show-toast", "(#{SHOW_TOAST_JS})(...JSON.parse(this.getAttribute('data-klods-toast')))")
+      DISMISS = Handler.define("dismiss-toast", "var e=this.closest('.klods-toast');if(e){e.setAttribute('data-dismissing','');var f=setTimeout(function(){e.remove()},200);e.addEventListener('animationend',function(){clearTimeout(f);e.remove()},{once:true})}")
+      # Emptied too, or a dialog's toasts would be moved out to the page
+      CLEAR = Handler.define("clear-toasts", "document.querySelectorAll('.klods-toast-region').forEach(function(r){r.replaceChildren();r.remove()})")
+      private_constant :SHOW_TOAST_JS, :SHOW, :DISMISS, :CLEAR
 
       # Renders the live region container. Mount this once in your layout;
       # individual toasts are appended inside it (via JS on the client, or
@@ -108,8 +112,7 @@ module Klods
         )
         attrs = props.merge("role" => "status", "class" => cls.empty? ? nil : cls).compact
         body = Core.el("span", {"class" => "klods-toast__body"}, children)
-        dismiss_js = "var e=this.closest('.klods-toast');if(e){e.setAttribute('data-dismissing','');var f=setTimeout(function(){e.remove()},200);e.addEventListener('animationend',function(){clearTimeout(f);e.remove()},{once:true})}"
-        close_btn = Core.el("button", {"type" => "button", "class" => "klods-toast__close", "aria-label" => "Dismiss", "onclick" => dismiss_js})
+        close_btn = Core.el("button", {"type" => "button", "class" => "klods-toast__close", "aria-label" => "Dismiss", "onclick" => DISMISS})
         Core.el("div", attrs, [body, close_btn])
       end
 
@@ -125,7 +128,8 @@ module Klods
         variant = props.delete("toast_variant") || "default"
         duration = props.delete("duration")&.to_i || [5000, 4000 + message.length * 50].max
         toast_class = (variant.to_s == "default") ? "klods-toast" : "klods-toast klods-toast--#{variant}"
-        onclick = "(#{SHOW_TOAST_JS})(#{[message, toast_class, duration].map { |arg| JSON.generate(arg) }.join(",")})"
+        args = JSON.generate([message, toast_class, duration])
+        onclick = SHOW.with(inline: "(#{SHOW_TOAST_JS})(#{args[1..-2]})", data: {"data-klods-toast" => args})
 
         Core.build(tag: "button", base: "klods-button",
           modifiers: {variant: ->(v) { (v && v.to_s != "default") ? "klods-button--#{v}" : nil }},
@@ -136,11 +140,9 @@ module Klods
       # Renders a button that removes all visible toasts on click.
       def clear_toasts_trigger(a = nil, b = nil)
         props, children = Core.normalize_args(a, b)
-        # Emptied too, or a dialog's toasts would be moved out to the page
-        onclick = "document.querySelectorAll('.klods-toast-region').forEach(function(r){r.replaceChildren();r.remove()})"
         Core.build(tag: "button", base: "klods-button",
           modifiers: {variant: ->(v) { (v && v.to_s != "default") ? "klods-button--#{v}" : nil }},
-          props: props.transform_keys(&:to_s).merge("type" => "button", "onclick" => onclick),
+          props: props.transform_keys(&:to_s).merge("type" => "button", "onclick" => CLEAR),
           children: children)
       end
     end

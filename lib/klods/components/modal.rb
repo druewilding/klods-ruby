@@ -1,6 +1,10 @@
 module Klods
   module Components
     module Modal
+      CLOSE = Handler.define("close-dialog", "this.closest('dialog').close()")
+      OPEN = Handler.define("open-next-dialog", "this.nextElementSibling.showModal()")
+      private_constant :CLOSE, :OPEN
+
       def modal(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
         children = klods_capture(&block) if block
@@ -44,7 +48,7 @@ module Klods
       end
 
       # Close button — the × icon is provided by CSS via a ::before mask-image.
-      # Closes the containing dialog automatically via inline JS.
+      # Closes the containing dialog automatically.
       def modal_close(attrs = nil)
         attrs = (attrs || {}).transform_keys(&:to_s)
         extra_class = attrs.delete("class")
@@ -52,7 +56,7 @@ module Klods
         final_attrs = {
           "type" => "button",
           "aria-label" => "Close",
-          "onclick" => "this.closest('dialog').close()"
+          "onclick" => CLOSE
         }
           .merge(attrs)
           .merge("class" => cls.empty? ? nil : cls)
@@ -67,7 +71,7 @@ module Klods
         children = klods_capture(&block) if block
         merged = {
           "type" => "button",
-          "onclick" => "this.closest('dialog').close()"
+          "onclick" => CLOSE
         }.merge(props.transform_keys(&:to_s))
         Core.build(
           tag: "button", base: "klods-button",
@@ -85,7 +89,7 @@ module Klods
         children = klods_capture(&block) if block
         merged = {
           "type" => "button",
-          "onclick" => "this.nextElementSibling.showModal()"
+          "onclick" => OPEN
         }.merge(props.transform_keys(&:to_s))
         Core.build(
           tag: "button", base: "klods-button",

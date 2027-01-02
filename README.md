@@ -406,7 +406,40 @@ toast_trigger({message: "Changes saved.", toast_variant: "success"}, "Save")
 <script src="https://unpkg.com/klods-css/dist/klods.js"></script>
 ```
 
-If you use klods-js instead, or your pages don't allow inline JavaScript, pass `onclick: nil`, and call klods-js's `copyText(button)` or `toggleSidebar(button)` from a script of your own.
+If you use klods-js instead, pass `onclick: nil`, and call its `copyText(button)` or `toggleSidebar(button)` from a script of your own.
+
+### With a strict content security policy
+
+Modals, tabs, tooltips, toasts and a few others have their JavaScript in the page, as in `onclick="…"`. A content security policy without `unsafe-inline` blocks that. Turn it off, and they use data attributes instead:
+
+```ruby
+# config/initializers/klods.rb
+Klods.inline_js = false
+```
+
+The page then needs a small script that comes with the gem, and does the same. In Rails, with an importmap:
+
+```ruby
+# config/importmap.rb
+pin "klods-ruby", to: "klods-ruby.js"
+```
+
+```js
+// app/javascript/application.js
+import "klods-ruby";
+```
+
+Without one, `javascript_include_tag "klods-ruby", defer: true` does it. Outside Rails, serve the file at `Klods.script_path`.
+
+`copy_button` and `bottom_nav_more` still need `klods.js` too, which the policy allows if it allows where the file is from. With klods-js, give them its functions instead:
+
+```js
+import { copyText, toggleSidebar } from "klods-js";
+
+window.klods = { copyText, toggleSidebar };
+```
+
+An `onclick` of your own is still written in the page, so listen for the click in a script instead.
 
 ### Toolbars, menus and status bars
 

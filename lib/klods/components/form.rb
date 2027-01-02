@@ -1,6 +1,11 @@
 module Klods
   module Components
     module Form
+      # A color input and the field beside it with the color's code
+      SHOW_HEX = Handler.define("show-hex", "var h=this.closest('.klods-input--color').querySelector('.klods-color-hex');if(h)h.value=this.value;")
+      USE_HEX = Handler.define("use-hex", "if(/^#[0-9a-fA-F]{6}$/.test(this.value)){var c=this.closest('.klods-input--color').querySelector('[type=color]');if(c)c.value=this.value}")
+      private_constant :SHOW_HEX, :USE_HEX
+
       FORM_CONTROLS = %w[input select textarea].freeze
       private_constant :FORM_CONTROLS
 
@@ -73,8 +78,7 @@ module Klods
         when "color"
           initial = props["value"] || "#000000"
           user_oninput = props.delete("oninput")
-          color_oninput = "var h=this.closest('.klods-input--color').querySelector('.klods-color-hex');if(h)h.value=this.value;"
-          color_oninput += user_oninput if user_oninput
+          color_oninput = user_oninput ? SHOW_HEX.beside(user_oninput, inline: "#{SHOW_HEX}#{user_oninput}") : SHOW_HEX
           Node.new("span", {"class" => cls.call("klods-input--color")}, [
             Node.new("input", props.merge("type" => "color", "oninput" => color_oninput), nil),
             Node.new("input", {
@@ -84,7 +88,7 @@ module Klods
               "maxlength" => "7",
               "spellcheck" => "false",
               "aria-label" => "Hex color value",
-              "oninput" => "if(/^#[0-9a-fA-F]{6}$/.test(this.value)){var c=this.closest('.klods-input--color').querySelector('[type=color]');if(c)c.value=this.value}"
+              "oninput" => USE_HEX
             }, nil)
           ])
         else
