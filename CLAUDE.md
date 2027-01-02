@@ -62,7 +62,7 @@ def method_name(a = nil, b = nil, &block)
 end
 ```
 
-`klods_capture` (private, in `builders.rb`) uses ActionView's `capture` to collect HAML/ERB block output as HTML and returns `[Core.raw(html)]`. It returns `nil` outside Rails (so `children` falls back to whatever was passed as an arg).
+`klods_capture` (private, in `builders.rb`) uses ActionView's `capture` to collect HAML/ERB block output as HTML and returns `[Core.raw(html)]`. If the block wrote nothing but returned klods pieces, as in `td { numeric("5") }`, it returns those instead, as `capture` itself only keeps strings. It returns `nil` outside Rails (so `children` falls back to whatever was passed as an arg).
 
 **Block takes precedence over explicit children** — if both are passed, the block wins.
 
@@ -74,10 +74,10 @@ end
 - **`breadcrumbs(crumbs, attrs)`** — positional signature; no block.
 - **`toast_trigger`**, **`clear_toasts_trigger`** — fixed widget structure; no block needed.
 - **`modal_close`** — leaf button; no children concept.
-- **`toolbar(a, b, &block)`** — introspects its children as `Node` objects to find the buttons, and gives all but the first usable one `tabindex="-1"`, as klods-js does. With a block the children are raw HTML, so every button stays a Tab stop until the arrow keys are used. Its arrow keys are an inline `onkeydown` (klods-js adds them in JS), the only difference from klods-js's HTML.
+- **`toolbar(a, b, &block)`** — introspects its children as `Node` objects to find the buttons, and gives all but the first usable one `tabindex="-1"`, as klods-js does. With a block that writes its output the children are raw HTML, so every button stays a Tab stop until the arrow keys are used. Its arrow keys are an inline `onkeydown` (klods-js adds them in JS), the only difference from klods-js's HTML.
 - **`toolbar_button(props)`** — leaf; takes `icon`, `label`, `count` and `count_label`. It raises for `menu:`, which needs klods-js (`showMenu`).
 - **`bar`**, **`bar_list`**, **`chart_list`**, **`column_chart`**, **`line_chart`**, **`sparkline`** — one props hash, with the data in `items:` (or `values:`); no children.
-- **`donut(props, children, &block)`** — looks for a long amount in a `stat` among its children, to write it smaller. With a block it finds it in the HTML instead.
+- **`donut(props, children, &block)`** — looks for a long amount in a `stat` among its children, to write it smaller. With a block that writes its output it finds it in the HTML instead.
 - **`copy_button`**, **`bottom_nav_more`** — klods-js wires these in JS. Here they have an inline `onclick` that calls `klods.js`, which comes with klods-css. `onclick: nil` leaves it out.
 - **`toast_trigger`** — its inline `onclick` is a copy of klods-js's `showToast`, so change them together.
 - **`typing_dots(props)`**, **`switch_button(props)`** — no children.

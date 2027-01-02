@@ -83,6 +83,14 @@ In HAML, builders accept a `do` block whose indented content becomes the childre
     = " to change this page."
 ```
 
+A short block can go on one line, with the piece it returns as its content:
+
+```haml
+= td { numeric("€42") }
+```
+
+Rails' own helpers only keep strings that a block returns, so there you need `to_s`: `tag.div { numeric("€42").to_s }`.
+
 Blocks and the array API are interchangeable — use whichever fits the situation:
 
 ```haml
