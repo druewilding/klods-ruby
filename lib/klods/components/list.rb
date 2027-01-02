@@ -12,7 +12,8 @@ module Klods
       end
 
       # lead: and trail: go at the start and the end, note: is a quieter second
-      # line under the item's own text, and href: makes the whole row a link.
+      # line under the item's own text, and href: makes the whole row a link. Then
+      # other attributes go on the link, and only the class on the <li>.
       def list_item(a = nil, b = nil, &block)
         props, children = Core.normalize_args(a, b)
         children = klods_capture(&block) if block
@@ -43,15 +44,13 @@ module Klods
           parts
         end
 
-        li_attrs = props.merge("class" => li_cls.empty? ? nil : li_cls).compact
-
         if href
           link_content = has_slots ? build_slots.call : children
-          return Core.el("li", li_attrs,
-            Core.el("a", {"href" => href, "class" => "klods-list__link"}, link_content))
+          return Core.el("li", {"class" => li_cls},
+            Core.el("a", {"href" => href, "class" => "klods-list__link"}.merge(props), link_content))
         end
 
-        Core.el("li", li_attrs, has_slots ? build_slots.call : children)
+        Core.el("li", props.merge("class" => li_cls), has_slots ? build_slots.call : children)
       end
 
       # A numbered list of steps, for checklists, tutorials and setting things

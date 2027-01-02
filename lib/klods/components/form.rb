@@ -176,9 +176,8 @@ module Klods
 
       # A switch for a form with a Save button, or for a script that listens
       # for its change. note: is a quieter second line, for what it does. The
-      # ids that needs are made from the letters a to z in the label, so set an
-      # id when two on a page have the same label, or would without letters like
-      # æ and å.
+      # ids that needs are made from the label, so set an id when two on a page
+      # have the same one.
       def switch_input(props)
         props = props.transform_keys(&:to_s)
         label_text = props.delete("label")

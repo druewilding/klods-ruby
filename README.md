@@ -202,6 +202,7 @@ alert({variant: "info"}, "FYI")
 alert({variant: "success"}, "Saved.")
 alert({variant: "warning"}, "Check this.")
 alert({variant: "danger"}, "Error!")
+alert_box({variant: "info"}, "FYI")   # the same, and the one to use in Rails views
 
 button("Click me")
 button({variant: "primary"}, "Save")
@@ -342,17 +343,23 @@ Then use `f.klods_field`, `f.klods_textarea`, `f.klods_select`, and `f.klods_sub
 
 **`f.klods_textarea`** — renders a `<textarea>` with `klods-textarea` class.
 
-**`f.klods_select`** — renders a `<select>` with `klods-select` class, wrapped in a `klods-select-wrapper` div. Pass choices as the second positional argument (array of `["Label", value]` pairs or plain values).
+**`f.klods_select`** — renders a `<select>` with `klods-select` class, wrapped in a `klods-select-wrapper` div. Pass choices as the second positional argument (array of `["Label", value]` pairs or plain values). For groups, give a list in place of a value: `[["None", ""], ["Denmark", ["Aarhus", "Odense"]]]`.
 
 All three share the same keyword options:
 
-| Option      | Default                  | Description                               |
-| ----------- | ------------------------ | ----------------------------------------- |
-| `label:`    | humanized attribute name | Label text                                |
-| `help:`     | —                        | Help text shown below the input           |
-| `required:` | `false`                  | Adds `klods-label--required` to the label |
+| Option      | Default                  | Description                                         |
+| ----------- | ------------------------ | --------------------------------------------------- |
+| `label:`    | humanized attribute name | Label text                                          |
+| `help:`     | —                        | Help text shown below the input                     |
+| `required:` | `false`                  | Marks the label, and the browser asks for an answer |
 
 Validation errors are read from `object.errors` automatically — no need to pass them manually. When errors are present, the field gets `klods-field--invalid`, the error message is shown with `klods-error`, and `aria-invalid="true"` is set on the input.
+
+### Helpers with the same name in Rails
+
+- **`alert`** is Rails' own in a view, for flash messages. Use `alert_box` for the klods one.
+- **`select`**, **`checkbox`** and **`textarea`** are klods' own. Rails' form builders still work beside them, as do calls with the names of an object and a method: `select(:cat, :name, ["Mog"])`.
+- **`raw`** is klods' own, and works like Rails' one. Only in a one-line block of a Rails helper does it need `to_s`: `tag.div { raw(html).to_s }`.
 
 ### Interactive
 
@@ -478,7 +485,7 @@ chat([
 # List
 list([
   list_item("Plain item"),
-  list_item({href: "/page"}, "Link item"),
+  list_item({href: "/page", id: "page"}, "Link item"),   # a class goes on the <li>, and anything else on the link
   list_item({lead: badge("!"), trail: chev_right_icon}, "With slots"),
   list_item({note: "4 balls left"}, "Green wool")   # a quieter second line
 ])

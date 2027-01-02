@@ -116,13 +116,16 @@ module Klods
       Node.new(tag, attrs, resolved_children)
     end
 
+    # An id made from a label. It keeps the letters of every language, which an id
+    # can have, so that "Ærø" and "Årø" don't share one.
     def slug_id(prefix, text)
       safe = text.to_s
-      slug = safe.downcase.gsub(/[^a-z0-9]+/, "-").gsub(/^-|-$/, "")
+      slug = safe.downcase.gsub(/[^\p{L}\p{M}\p{N}]+/, "-").gsub(/^-|-$/, "")
       return "#{prefix}-#{slug}" unless slug.empty?
 
       h = 5381
-      safe.each_char { |c| h = ((h << 5) + h + c.ord) & 0xffffffff }
+      # In the same pieces as JavaScript, for the same id as in klods-js
+      safe.encode("UTF-16LE").unpack("v*").each { |unit| h = ((h << 5) + h + unit) & 0xffffffff }
       "#{prefix}-#{h.to_s(36)}"
     end
   end

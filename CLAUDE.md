@@ -33,7 +33,8 @@ lib/klods/
   utilities.rb       # push, fill, numeric
   chart.rb           # The sums and the frame the charts share (not builders)
   icons.rb           # All 27 icon builders
-  rails_safety.rb    # RailsSafety module (prepended on Node in Rails)
+  rails_forms.rb     # RailsForms module (lets Rails' form builders work beside klods' helpers)
+  rails_safety.rb    # RailsSafety module (prepended on Node and RawHtml in Rails)
   railtie.rb         # Includes Builders into ActionView::Base, prepends RailsSafety
   components/
     alert.rb  avatar.rb  badge.rb  bar.rb  bottom_nav.rb  box.rb
@@ -70,7 +71,8 @@ end
 
 - **`field(props, &block)`** — block yields the auto-generated `id`; the block must return a Node (an `input`, `select`, etc.). Do NOT add `klods_capture` here.
 - **`tabs(a, b)`** — NO block support. Introspects children as `Node` objects to extract `data-tab-label` attributes and build the tab list. Raw HTML from `capture` would break this.
-- **`tooltip(target_or_props, target_or_nil)`** — positional-signature wrapper; no block.
+- **`tooltip(props, children)`** — positional signature; no block. Introspects its children to put `aria-describedby` on a control, or `tabindex="0"` on the wrapper when there isn't one.
+- **`alert`** — the same as `alert_box`, which isn't in klods-js. Rails views have an `alert` of their own, for flash messages.
 - **`breadcrumbs(crumbs, attrs)`** — positional signature; no block.
 - **`toast_trigger`**, **`clear_toasts_trigger`** — fixed widget structure; no block needed.
 - **`modal_close`** — leaf button; no children concept.
@@ -88,9 +90,10 @@ end
 
 ### Rails integration
 
-The Railtie does two things at boot:
+The Railtie does three things at boot:
 1. `include Klods::Builders` into `ActionView::Base` — all builders are available in every view and helper.
-2. `Klods::Node.prepend(Klods::RailsSafety)` — `Node#to_s` returns an `html_safe` string so HAML and ERB never double-escape the output.
+2. `include Klods::RailsForms` — `select`, `checkbox` and `textarea` hide Rails helpers that its form builders call, so this hands those calls back to Rails.
+3. `prepend(Klods::RailsSafety)` on `Klods::Node` and `Klods::RawHtml` — `to_s` returns an `html_safe` string so HAML and ERB never double-escape the output.
 
 ### Why `klods_capture` works in HAML
 
